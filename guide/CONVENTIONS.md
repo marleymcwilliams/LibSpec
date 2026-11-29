@@ -74,24 +74,24 @@ Marley's rules of 2026-11-13, for outward text: the README, the repository's Abo
 - **Standard terms lead.** JSG and SIRUS appear only as provenance labels, and "governance" not at all.
 - **Who did what stays.** The README keeps its statement of who did what, in Credits.
 
-Copy a description from here rather than rewrite it. Each number is as of v1.1, and the note under each description says where its numbers come from, so they change together.
+Copy a description from here rather than rewrite it. Each number is as of v1.2, and the note under each description says where its numbers come from, so they change together.
 
 **Plain:**
 
 > You've probably seen headlines about AI solving math problems. I'm building a fact-checker for those claims: it sorts out which ones are actually established and which are still missing something. I ran it on about 700 papers one AI company released. Every formal proof our machines could check held up, though only about half the papers come with one. None of the papers is fully established yet, mainly because nobody has confirmed that the computer checked what each paper actually claims.
 
-Its numbers: 724 manuscripts, 344 of them with at least one formal proof ([catalogue.md](../pilot/reports/catalogue.md)), and 406 proofs accepted, none rejected and 12 unfinished ([comparator-results.json](../pilot/data/comparator-results.json)).
+Its numbers: 724 manuscripts, 344 of them with at least one formal proof ([catalogue.md](../pilot/reports/catalogue.md)), and 411 proofs accepted, none rejected and 7 unfinished ([comparator-results.json](../pilot/data/comparator-results.json)).
 
 **Technical,** which the README's opening says in fewer words:
 
-> A fail-closed evidence gate for AI-generated mathematics. Each claim is graded on seven kinds of evidence, among them whether a machine-checked proof exists, whether the formal statement matches the paper, whether it has been independently reviewed, and whether it or anything it rests on has been withdrawn. A claim is accepted only when every kind is known to be good, and anything unknown counts against it. The gate's rules are specified in Lean 4, as part of a model whose 34 frozen theorems are all proved. The pilot graded all 724 manuscripts in OpenAI's openai/math release. The 406 formal proofs that fit within our runners' limits passed two independent proof checkers in a sandbox, none failed, and 12 exceeded the limits. No manuscript can be accepted yet, because nothing yet checks that a statement says what its paper claims, and no independent reviews or priority checks exist yet. The next phase builds the first of those checks.
+> A fail-closed evidence gate for AI-generated mathematics. Each claim is graded on seven kinds of evidence, among them whether a machine-checked proof exists, whether the formal statement matches the paper, whether it has been independently reviewed, and whether it or anything it rests on has been withdrawn. A claim is accepted only when every kind is known to be good, and anything unknown counts against it. The gate's rules are specified in Lean 4, as part of a model whose 39 frozen theorems are all proved. The pilot graded all 724 manuscripts in OpenAI's openai/math release. The 411 formal proofs that fit within our runners' limits passed two independent proof checkers in a sandbox, none failed, and 7 exceeded the limits. No manuscript can be accepted yet, because nothing yet checks that a statement says what its paper claims, and no independent reviews or priority checks exist yet. The next phase builds the first of those checks.
 
 Its sources:
 
 - the seven kinds are the axes in `lean/JSG/Pilot/Core.lean`, where θ is 0 on each, so an unknown rejects;
-- the 34 theorems are in `lean/JSG/Statements.lean`;
+- the 39 theorems are in `lean/JSG/Statements.lean`;
 - the release is openai/math at commit `7ef5c0c`, and its 724 manuscripts are in [catalogue.md](../pilot/reports/catalogue.md);
-- the 406, the none and the 12 are in [comparator-results.json](../pilot/data/comparator-results.json);
+- the 411, the none and the 7 are in [comparator-results.json](../pilot/data/comparator-results.json);
 - the two checkers are Lean's kernel and nanoda, and the sandbox is Comparator's landrun sandbox ([EXECUTABLE_GATE.md](EXECUTABLE_GATE.md) §4);
 - the next phase is Phase 8 in [README.md](README.md#reviews).
 
@@ -99,10 +99,10 @@ Its sources:
 
 > It's guarded acceptance and guarded rejection from conformity assessment, with the zone between them left undecided. Accept only when the whole uncertainty interval is inside the limit, reject outright only when it's wholly outside, and report anything between as indeterminate.
 
-Its sources: both terms are from JCGM 106:2012, opened on 2026-11-14, which treats rules with two outcomes only. The undecided zone is a lead from ISO 14253-1:2017, which nobody here has read. In LibSpec, a report already tells evidence that fails from evidence that's unknown (`Release.why` in `lean/JSG/Pilot/Core.lean`). Candidate G, planned for `statements-v5` (Milestone 5 in [ROADMAP.md](https://github.com/marleymcwilliams/LibSpec/blob/statements-v5/guide/ROADMAP.md#milestone-5-the-cores-gap-statements)), would prove that a failure is final.
+Its sources: both terms are from JCGM 106:2012, opened on 2026-11-14, which treats rules with two outcomes only. The undecided zone is a lead from ISO 14253-1:2017, which nobody here has read. In LibSpec, a report already tells evidence that fails from evidence that's unknown (`Release.why` in `lean/JSG/Pilot/Core.lean`). Candidate G, planned for `statements-v5` (Milestone 5 in [ROADMAP.md](https://github.com/marleymcwilliams/LibSpec/blob/statements-v5/guide/ROADMAP.md#milestone-5-the-cores-gap-statements)), is proved: `definitelyFails_spec` tells a definite failure from a rejection that more evidence can undo.
 
 **Proof points:**
 
-- **Every proof that fit within the limits was checked by two independent kernels, with public, hashed logs.** The 125 job logs are assets of the v1.1 release, and the results file holds each one's SHA-256 ([REPRODUCE.md](../REPRODUCE.md), "Check the kept logs").
+- **Every proof that fit within the limits was checked by two independent kernels, with public, hashed logs.** The 143 job logs are assets of the v1.2 release, and the results file holds each one's SHA-256 ([REPRODUCE.md](../REPRODUCE.md), "Check the kept logs").
 - **Two problems found in the tools were reported upstream.** Both on 2026-11-08: a new issue, lean4#16347, and our data added to an existing one, lean4#16290 ([LOG.md](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/LOG.md#marleys-two-upstream-posts-on-lean4-recorded-from-a-read-only-reading)).
 - **Every claim's report says what's missing.** Each of the 724 manuscripts gets one of six reports, naming the axes that hold it back ([catalogue.md](../pilot/reports/catalogue.md)).

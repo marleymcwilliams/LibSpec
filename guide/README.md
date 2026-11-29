@@ -34,7 +34,6 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 - **Comparator's results,** from trusted shard runs on GitHub Actions: [`pilot/data/comparator-results.json`](../pilot/data/comparator-results.json). What those runs still trust: [EXECUTABLE_GATE.md §4](EXECUTABLE_GATE.md#4-where-things-run).
 - **None is accepted.** Three were withdrawn by their authors. For the others, that's about missing evidence, not a finding against the mathematics: no named reviewer has checked any statement against its paper, and independent review and novelty are unknown for all of them.
 - **An acceptance by Comparator** means both kernels accept the proof of the statement Comparator exported, not that the statement says what the paper claims.
-- **`main` holds v1.1's results.** The reruns since v1.1 wait for the results PR, in [Next](#next).
 - **To check or rerun it:** [REPRODUCE.md, step 6](../REPRODUCE.md#6-the-pilot-the-gate-on-a-real-release).
 
 ## Reviews
@@ -50,7 +49,7 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 
 ## Next
 
-1. **The results PR** for the Comparator reruns since v1.1, then the v1.2 release.
+1. **The v1.2 release:** a full-strength Comparator run at the commit it tags, then Marley's tag, with the trusted jobs' logs as its assets.
 2. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
 3. **The roadmap step,** which Marley plans:
    - re-plan Phase 8 ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-8-statement-review));

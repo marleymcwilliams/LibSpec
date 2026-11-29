@@ -11,9 +11,12 @@ Comparator results come from our trusted shard runs, [run
 41170918445](https://github.com/marleymcwilliams/LibSpec/actions/runs/41170918445), [run
 41181960510](https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510), [run
 41222068108](https://github.com/marleymcwilliams/LibSpec/actions/runs/41222068108), [run
-41891664929](https://github.com/marleymcwilliams/LibSpec/actions/runs/41891664929) and [run
-42065367459](https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459). Of the 418
-challenges, 406 were accepted, 3 were too large to check yet and 9 were stopped by the memory
+41891664929](https://github.com/marleymcwilliams/LibSpec/actions/runs/41891664929), [run
+42065367459](https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459), [run
+42540237805](https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805), [run
+43063345977](https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977) and [run
+43510119628](https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628). Of the 418
+challenges, 411 were accepted, 4 were too large to check yet and 3 were stopped by the memory
 limit; none was rejected. Running out of memory, a build error, a timeout or the kernels
 disagreeing leaves `formal_proof` unknown, never failing.
 -/
@@ -2468,7 +2471,7 @@ def raws : List Raw :=
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
-      challenges := [⟨.outOfMemory, ["propext", "Quot.sound", "Classical.choice"]⟩],
+      challenges := [⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩],
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
@@ -2897,7 +2900,7 @@ def raws : List Raw :=
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
-      challenges := [⟨.outOfMemory, ["propext", "Quot.sound", "Classical.choice"]⟩],
+      challenges := [⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩],
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
@@ -3328,7 +3331,7 @@ def raws : List Raw :=
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
-      challenges := [⟨.outOfMemory, ["propext", "Quot.sound", "Classical.choice"]⟩],
+      challenges := [⟨.tooLarge, ["propext", "Quot.sound", "Classical.choice"]⟩],
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
@@ -4696,7 +4699,7 @@ def raws : List Raw :=
    { withdrawnOn := none,
       challenges := [⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩,
         ⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩,
-        ⟨.outOfMemory, ["propext", "Quot.sound", "Classical.choice"]⟩],
+        ⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩],
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
@@ -4827,7 +4830,7 @@ def raws : List Raw :=
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
-      challenges := [⟨.outOfMemory, ["propext", "Quot.sound", "Classical.choice"]⟩],
+      challenges := [⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩],
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
@@ -4916,7 +4919,7 @@ def raws : List Raw :=
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
-      challenges := [⟨.outOfMemory, ["propext", "Quot.sound", "Classical.choice"]⟩],
+      challenges := [⟨.accepted, ["propext", "Quot.sound", "Classical.choice"]⟩],
       fidelityBy := none, reviewed := false, noveltyChecked := false,
       depsRead := false },
    { withdrawnOn := none,
@@ -6372,11 +6375,14 @@ def comparatorNote : String :=
     "1960510](https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510), " ++
     "[run 41222068108](https://github.com/marleymcwilliams/LibSpec/actions/runs/41222" ++
     "068108), [run 41891664929](https://github.com/marleymcwilliams/LibSpec/actions/r" ++
-    "uns/41891664929) and [run 42065367459](https://github.com/marleymcwilliams/LibSp" ++
-    "ec/actions/runs/42065367459). Of the 418 challenges, 406 were accepted, 3 were " ++
-    "too large to check yet and 9 were stopped by the memory limit; none was " ++
-    "rejected. Running out of memory, a build error, a timeout or the kernels " ++
-    "disagreeing leaves `formal_proof` unknown, never failing."
+    "uns/41891664929), [run 42065367459](https://github.com/marleymcwilliams/LibSpec/" ++
+    "actions/runs/42065367459), [run 42540237805](https://github.com/marleymcwilliams" ++
+    "/LibSpec/actions/runs/42540237805), [run 43063345977](https://github.com/marleym" ++
+    "cwilliams/LibSpec/actions/runs/43063345977) and [run 43510119628](https://github" ++
+    ".com/marleymcwilliams/LibSpec/actions/runs/43510119628). Of the 418 challenges, " ++
+    "411 were accepted, 4 were too large to check yet and 3 were stopped by the " ++
+    "memory limit; none was rejected. Running out of memory, a build error, a timeout" ++
+    " or the kernels disagreeing leaves `formal_proof` unknown, never failing."
 
 /-- The catalogue as a release: each manuscript's raw facts, and the manuscripts its withdrawal
     notice links to. -/
