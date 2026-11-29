@@ -2,7 +2,7 @@
 
 openai/math at `7ef5c0c`, θ = 0 on every axis, no leases. It grades 724 manuscripts: the 721 that `CONTENTS.md` lists, and the 3 withdrawn ones it no longer lists. Every verdict is proved by the kernel (`JSG.Pilot.CatalogueCalibration`): none is accepted today, so each report says what evidence is missing.
 
-Comparator results come from our trusted shard runs, [run 41146560423](https://github.com/marleymcwilliams/LibSpec/actions/runs/41146560423), [run 41170918445](https://github.com/marleymcwilliams/LibSpec/actions/runs/41170918445), [run 41181960510](https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510), [run 41222068108](https://github.com/marleymcwilliams/LibSpec/actions/runs/41222068108), [run 41891664929](https://github.com/marleymcwilliams/LibSpec/actions/runs/41891664929) and [run 42065367459](https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459). Of the 418 challenges, 406 were accepted, 3 were too large to check yet and 9 were stopped by the memory limit; none was rejected. Running out of memory, a build error, a timeout or the kernels disagreeing leaves `formal_proof` unknown, never failing.
+Comparator results come from our trusted shard runs, [run 41146560423](https://github.com/marleymcwilliams/LibSpec/actions/runs/41146560423), [run 41170918445](https://github.com/marleymcwilliams/LibSpec/actions/runs/41170918445), [run 41181960510](https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510), [run 41222068108](https://github.com/marleymcwilliams/LibSpec/actions/runs/41222068108), [run 41891664929](https://github.com/marleymcwilliams/LibSpec/actions/runs/41891664929), [run 42065367459](https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459), [run 42540237805](https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805), [run 43063345977](https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977) and [run 43510119628](https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628). Of the 418 challenges, 411 were accepted, 4 were too large to check yet and 3 were stopped by the memory limit; none was rejected. Running out of memory, a build error, a timeout or the kernels disagreeing leaves `formal_proof` unknown, never failing.
 
 ## What's missing, by axis
 
@@ -12,7 +12,7 @@ A report names every axis that holds its manuscript back, so a manuscript counts
 | --- | --- | --- |
 | `withdrawn` | 3 | its authors withdrew it on October 6, 2026: 3 |
 | `dependency_withdrawn` | 724 | unknown: its dependencies aren't read yet: 722; through Algebraicity of Weil classes on split abelian eightfolds: 2 |
-| `formal_proof` | 396 | unknown: no formalization: 380; unknown: the memory limit stopped it: 11; unknown: too large to check yet: 5 |
+| `formal_proof` | 391 | unknown: no formalization: 380; unknown: the memory limit stopped it: 5; unknown: too large to check yet: 6 |
 | `statement_fidelity` | 724 | unknown: no named reviewer has checked its statement: 724 |
 | `axioms` | 380 | unknown: no challenge: 380 |
 | `independent_review` | 724 | unknown: 724 |
@@ -22,10 +22,10 @@ A report names every axis that holds its manuscript back, so a manuscript counts
 
 Every manuscript's report is one of these.
 
-1. **328 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `statement_fidelity` (unknown: no named reviewer has checked its statement), `independent_review` (unknown), `novelty` (unknown)
+1. **333 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `statement_fidelity` (unknown: no named reviewer has checked its statement), `independent_review` (unknown), `novelty` (unknown)
 2. **377 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `formal_proof` (unknown: no formalization), `statement_fidelity` (unknown: no named reviewer has checked its statement), `axioms` (unknown: no challenge), `independent_review` (unknown), `novelty` (unknown)
-3. **11 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `formal_proof` (unknown: the memory limit stopped it), `statement_fidelity` (unknown: no named reviewer has checked its statement), `independent_review` (unknown), `novelty` (unknown)
-4. **5 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `formal_proof` (unknown: too large to check yet), `statement_fidelity` (unknown: no named reviewer has checked its statement), `independent_review` (unknown), `novelty` (unknown)
+3. **5 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `formal_proof` (unknown: the memory limit stopped it), `statement_fidelity` (unknown: no named reviewer has checked its statement), `independent_review` (unknown), `novelty` (unknown)
+4. **6 manuscripts:** not accepted: evidence incomplete on `dependency_withdrawn` (unknown: its dependencies aren't read yet), `formal_proof` (unknown: too large to check yet), `statement_fidelity` (unknown: no named reviewer has checked its statement), `independent_review` (unknown), `novelty` (unknown)
 5. **2 manuscripts:** not accepted: evidence incomplete on `withdrawn` (its authors withdrew it on October 6, 2026), `dependency_withdrawn` (through Algebraicity of Weil classes on split abelian eightfolds), `formal_proof` (unknown: no formalization), `statement_fidelity` (unknown: no named reviewer has checked its statement), `axioms` (unknown: no challenge), `independent_review` (unknown), `novelty` (unknown)
 6. **1 manuscript:** not accepted: evidence incomplete on `withdrawn` (its authors withdrew it on October 6, 2026), `dependency_withdrawn` (unknown: its dependencies aren't read yet), `formal_proof` (unknown: no formalization), `statement_fidelity` (unknown: no named reviewer has checked its statement), `axioms` (unknown: no challenge), `independent_review` (unknown), `novelty` (unknown)
 
@@ -375,9 +375,9 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 | 185 | A Counterexample to the Infinite Matroid Packing/Covering Conjecture | 2 | 1 |
 | 186 | A Sharp Threshold Bound for Monotone Graph Properties | 1 | 1 |
 | 186 | A uniform influence bound for hypergraph properties | 0 | 2 |
-| 187 | Snaky in 21 Maker moves | 3 | 3 |
+| 187 | Snaky in 21 Maker moves | 3 | 1 |
 | 188 | The sharp terminal leave in random triangle removal | 1 | 1 |
-| 189 | Cycle–clique Ramsey numbers | 1 | 3 |
+| 189 | Cycle–clique Ramsey numbers | 1 | 4 |
 | 190 | Polynomial removal fails for ordered binary matrices | 1 | 1 |
 | 191 | A power improvement in the Heilbronn triangle lower bound | 1 | 1 |
 | 192 | Unbounded Violations of the Square-Root Degree Bound | 1 | 1 |
@@ -620,7 +620,7 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 | 291 | Equivariant Jiang–Su Stability for Amenable Actions in the Unital Stably Finite Case | 0 | 2 |
 | 291 | Nuclear dimension and Jiang–Su stability without elementary subquotients | 0 | 2 |
 | 291 | Tracial projection methods and uniform property Γ | 1 | 1 |
-| 292 | An explicit obstruction to nuclear norm-ultrapower embeddings | 1 | 3 |
+| 292 | An explicit obstruction to nuclear norm-ultrapower embeddings | 1 | 1 |
 | 293 | Backward intertwiners and a transitive commutant | 6 | 1 |
 | 293 | Invariant-projection counterexamples for every irrational rotation | 6 | 1 |
 | 294 | A counterexample to Kaplansky's quasitrace conjecture and failure of tensor-product stable finiteness | 2 | 1 |
@@ -640,7 +640,7 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 | 305 | A boundary-only obstruction to four-dimensional disk embedding | 0 | 2 |
 | 305 | A marked tensor obstruction to four-dimensional disk embedding | 0 | 2 |
 | 306 | Purely cosmetic surgery on knots in the three-sphere | 0 | 2 |
-| 307 | A counterexample to the coarse Novikov conjecture | 1 | 3 |
+| 307 | A counterexample to the coarse Novikov conjecture | 1 | 1 |
 | 307 | Failure of rational injectivity for maximal coarse assembly | 0 | 2 |
 | 308 | A finite Smith–Toda complex V(4) at the prime 1009 | 0 | 2 |
 | 308 | Finite Smith–Toda Complexes at Varying Primes | 0 | 2 |
@@ -693,7 +693,7 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 | 339 | Entropy equality and local symmetry in negative curvature | 0 | 2 |
 | 340 | A counterexample to the nearby Lagrangian conjecture | 0 | 2 |
 | 341 | Deforming hypersymplectic four-manifolds to hyperkähler triples | 0 | 2 |
-| 342 | Taming implies compatibility on four-manifolds | 1 | 3 |
+| 342 | Taming implies compatibility on four-manifolds | 1 | 1 |
 | 343 | Symplectic Ball Packings in Higher Dimensions | 2 | 1 |
 | 344 | The metric Blaschke theorem | 0 | 2 |
 | 345 | Infinitely many closed geodesic images on every Riemannian sphere | 0 | 2 |
@@ -758,7 +758,7 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 | 376 | Universal Computation with Eventually Stationary Navier–Stokes Forcing | 0 | 2 |
 | 376 | Velocity-Field Detection of Computation in Forced Navier–Stokes Flows | 6 | 1 |
 | 377 | Uniform Interior $C^{1,\alpha}$ Estimates for Infinity-Harmonic Functions | 0 | 2 |
-| 378 | The Exponential Time Hypothesis is False | 1 | 3 |
+| 378 | The Exponential Time Hypothesis is False | 1 | 1 |
 
 ## Not graded
 
