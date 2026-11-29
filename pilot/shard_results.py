@@ -23,6 +23,11 @@ notStarted, outOfMemory, buildError, kernelsDisagree or tooLarge). An acceptance
 is never replaced. A challenge with both among its attempts is listed under "conflicts", and
 what counts is whichever came first.
 
+An attempt also keeps what follows the name in its challenge's "unit:", "sample:" and "swap:"
+lines, when its log has them, and "swapMax", the swap its "result:" line says the unit was
+allowed, so that a result under swap can't be read as one without. A log that gives no swap
+leaves both out.
+
 A rerun copies the jobs it doesn't rerun into its new attempt, under new ids, with the same times
 and the same log. So a job is one name and start time, kept once, under its latest id, with the
 attempt that really ran it.
@@ -32,8 +37,8 @@ A trusted job gives no results, and is listed in its run's entry, if it hasn't f
 
 GitHub keeps a public repository's logs for 90 days at most, and these logs are the evidence.
 With --logs, each trusted job's raw log is saved in DIR, byte for byte, and its SHA-256 recorded
-in the output, so that the logs can be kept as assets of the v1.1 release and checked against
-this file.
+in the output, so that the logs can be kept as a release's assets and checked against this
+file.
 
 It needs the GitHub CLI, `gh`, signed in.
 """
@@ -53,12 +58,17 @@ JOB = re.compile(r"^Shard ([A-Za-z0-9_-]+) \(trusted\)$")
 # step's header, or the job's cleanup, begins.
 STEP_HEADER = '##[group]Run export PILOT_FROZEN="$RUNNER_TEMP/frozen.txt"'
 STEP_END = ("##[group]Run ", "Post job cleanup.")
+# Since the workflow's swap_gb input, a result line gives the swap its unit was allowed, after the
+# cap, or for a challenge that never started, after the time left: ", swap 16G".
 RESULT = re.compile(r"^result: ([A-Za-z0-9_]+): (accepted|rejected|kernelsDisagree|outOfMemory|"
-                    r"buildError|tooLarge|cutOff|notStarted)(?: in (\d+) s \(cap (\d+) s\))?")
+                    r"buildError|tooLarge|cutOff|notStarted)(?: in (\d+) s \(cap (\d+) s\)|"
+                    r", with \d+ s of the job left)?(?:, swap (0|[1-9][0-9]*[MG])(?=,|$))?")
 UNIT = re.compile(r"^unit: ([A-Za-z0-9_]+): (result=\S+ code=\S+ status=\S+ peak_mb=\S+ "
                   r"oom_kills=\S+|not recorded)$")
 SAMPLE = re.compile(r"^sample: ([A-Za-z0-9_]+): (threads=\S+ lean_max=\d+ lean_anon_mb=\d+ "
                     r"lean_rss_mb=\d+ nanoda_anon_mb=\d+ unit_anon_mb=\d+ samples=\d+|not recorded)$")
+SWAP = re.compile(r"^swap: ([A-Za-z0-9_]+): (allowance=(?:0|[1-9][0-9]*[MG]) "
+                  r"swap_peak_mb=(?:\d+|-))$")
 TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT[0-9:.]+Z ")
 UNKNOWN = {"cutOff", "notStarted", "outOfMemory", "buildError", "kernelsDisagree", "tooLarge"}
 EVIDENCE = {"accepted", "rejected"}
@@ -176,7 +186,7 @@ def main():
                                           "shard": m.group(1), "file": file,
                                           "sha256": hashlib.sha256(data).hexdigest()})
             log = data.decode("utf-8", errors="replace")
-            units, samples = {}, {}
+            units, samples, swaps = {}, {}, {}
             for text in step_lines(log, f"run {run}, job {job['id']}"):
                 u = UNIT.match(text)
                 if u:
@@ -184,6 +194,9 @@ def main():
                 sampled = SAMPLE.match(text)
                 if sampled:
                     samples[sampled.group(1)] = sampled.group(2)
+                swapped = SWAP.match(text)
+                if swapped:
+                    swaps[swapped.group(1)] = swapped.group(2)
                 r = RESULT.match(text)
                 if not r:
                     continue
@@ -196,6 +209,10 @@ def main():
                     entry["unit"] = units[name]
                 if name in samples:
                     entry["sample"] = samples[name]
+                if name in swaps:
+                    entry["swap"] = swaps[name]
+                if r.group(5):
+                    entry["swapMax"] = r.group(5)
                 attempts.setdefault(name, []).append(entry)
         runs.append(entry_run)
     found = {n: counted(a) for n, a in attempts.items()}

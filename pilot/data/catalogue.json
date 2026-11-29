@@ -736,7 +736,7 @@
    ]
   },
   {
-   "comparator": "outOfMemory",
+   "comparator": "accepted",
    "family": "307",
    "name": "CoarseAssembly",
    "permittedAxioms": [
@@ -1148,7 +1148,7 @@
    ]
   },
   {
-   "comparator": "outOfMemory",
+   "comparator": "tooLarge",
    "family": "189",
    "name": "CycleCliqueRamsey",
    "permittedAxioms": [
@@ -3511,7 +3511,7 @@
    ]
   },
   {
-   "comparator": "outOfMemory",
+   "comparator": "accepted",
    "family": "292",
    "name": "NuclearUltrapower",
    "permittedAxioms": [
@@ -4827,7 +4827,7 @@
    ]
   },
   {
-   "comparator": "outOfMemory",
+   "comparator": "accepted",
    "family": "187",
    "name": "SnakyTwentyOne",
    "permittedAxioms": [
@@ -5084,7 +5084,7 @@
    ]
   },
   {
-   "comparator": "outOfMemory",
+   "comparator": "accepted",
    "family": "378",
    "name": "SubexponentialSAT",
    "permittedAxioms": [
@@ -5268,7 +5268,7 @@
    ]
   },
   {
-   "comparator": "outOfMemory",
+   "comparator": "accepted",
    "family": "342",
    "name": "TamingCompatibility",
    "permittedAxioms": [

@@ -156,10 +156,10 @@ python3 pilot/to_lean.py pilot/data/catalogue.json --comparator pilot/data/compa
 git diff --stat
 ```
 
-**Check the kept logs.** Each Comparator result comes from a trusted job's own log. GitHub keeps logs for 90 days at most, so they're kept as assets of the v1.1 release, with their SHA-256s in `pilot/data/comparator-results.json`. To download them and check each against its recorded SHA-256:
+**Check the kept logs.** Each Comparator result comes from a trusted job's own log. GitHub keeps logs for 90 days at most, so they're kept as assets of the v1.2 release, with their SHA-256s in `pilot/data/comparator-results.json`. To download them and check each against its recorded SHA-256:
 
 ```bash
-gh release download v1.1 --repo marleymcwilliams/LibSpec --pattern '*.log' --dir pilot-logs
+gh release download v1.2 --repo marleymcwilliams/LibSpec --pattern '*.log' --dir pilot-logs
 python3 - <<'EOF'
 import hashlib, json
 runs = json.load(open("pilot/data/comparator-results.json", encoding="utf-8"))["runs"]
@@ -170,10 +170,10 @@ print(f"{len(logs)} logs, {len(bad)} differ", bad)
 EOF
 ```
 
-It should print the number of logs and `0 differ []`. Each challenge's result is an unmarked line in those logs. Later runs add how its unit ended, and the latest also what ran inside it. Everything of the release's is marked `comparator|`. To read them:
+It should print the number of logs and `0 differ []`. Each challenge's result is an unmarked line in those logs. Later runs add how its unit ended and what ran inside it, and the latest also its swap. Everything of the release's is marked `comparator|`. To read them:
 
 ```bash
-grep -hE '^[^ ]+ (unit|sample|result): ' pilot-logs/*.log
+grep -hE '^[^ ]+ (unit|sample|swap|result): ' pilot-logs/*.log
 ```
 
 **Rerun Comparator.** This builds the release's code, so it runs only on GitHub Actions, in `.github/workflows/pilot-shards.yml`: an untrusted job runs the release's lakefile, and a trusted job on a fresh runner checks that job's output against the pin, byte for byte, and then runs Comparator inside the full sandbox. To run it you need write access to this repository, or a fork with Actions on. It has only been run here, not in a fork.
@@ -193,6 +193,8 @@ grep -hE '^[^ ]+ (unit|sample|result): ' pilot-logs/*.log
    gh workflow run pilot-shards.yml --ref pilot/runs -f shards='["solo-SnakyCertificate"]' -f lean_threads=2
    ```
 
+   The workflow's other inputs, `swap_gb` and `cap_seconds`, allow swap and raise the cap ([the run's settings](guide/EXECUTABLE_GATE.md#4-where-things-run)).
+
 4. **Collect the results into a file of their own.** In a fork, first change `REPO` at the top of `pilot/shard_results.py`. It reads each trusted job's raw log, saves it under `pilot-logs/`, and writes a results file holding only the runs you name. Compare each challenge's `status` and `attempts` under `challenges` with those in `pilot/data/comparator-results.json`:
 
    ```bash
@@ -209,7 +211,7 @@ grep -hE '^[^ ]+ (unit|sample|result): ' pilot-logs/*.log
    bash scripts/pilot-reports.sh pilot-new-reports
    ```
 
-**What can differ in a rerun.** Each challenge gets a 13 GB memory limit and a 5-hour cap, on a runner with 4 cores and 16 GB, and GitHub keeps updating the runner's image. So a run can stop on memory or time where another didn't. Those results stay unknown: they never count as failures, though an unknown still keeps a manuscript from being accepted. Only an acceptance or a rejection is evidence, and `pilot/data/comparator-results.json` lists every attempt, with its run, its job and the LibSpec commit that says which build of the tools gave it.
+**What can differ in a rerun.** Each challenge gets a 13 GB memory limit and, by default, no swap and a 5-hour cap, on a runner with 4 cores and 16 GB, and GitHub keeps updating the runner's image. So a run can stop on memory or time where another didn't. Those results stay unknown: they never count as failures, though an unknown still keeps a manuscript from being accepted. Only an acceptance or a rejection is evidence, and `pilot/data/comparator-results.json` lists every attempt, with its run, its job and the LibSpec commit that says which build of the tools gave it.
 
 **What an acceptance shows.** Both kernels accept the proof of the statement Comparator exported, with only the permitted axioms. Whether that statement says what the paper claims is a separate question, and no named reviewer has checked one yet. [The executable gate](guide/EXECUTABLE_GATE.md#4-where-things-run) lists what these runs still trust, chiefly the release's lakefiles and each challenge's import closure, which run inside the sandbox.
 

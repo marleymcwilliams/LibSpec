@@ -16,8 +16,10 @@ Proved, with only the three axioms:
 - the report is empty exactly when the verdict accepts (`report_eq_nil`).
 
 That the closure settles within as many rounds as there are manuscripts isn't proved in
-general here. For each set of records, its data module proves by `decide +kernel` that the
-closure is a fixed point (`Release.Settled`).
+general here. For each set of records, a calibration module proves that the closure is a
+fixed point (`Release.Settled`): `JSG.Pilot.Calibration` by `decide +kernel`, for the sample
+and the synthetic records, and `JSG.Pilot.CatalogueCalibration` by `settled_of_stable`, for
+the catalogue.
 -/
 
 namespace JSG.Pilot
@@ -90,7 +92,8 @@ inductive RunResult
   | outOfMemory
   /-- Its build or export failed, or it was stopped another way: by a crash or a signal. -/
   | buildError
-  /-- It timed out as the first in its job, or with the full 5-hour cap. -/
+  /-- It timed out as the first in its job, or with the full cap: 5 hours, unless the run
+      raised it. -/
   | tooLarge
   /-- nanoda failed while Lean's kernel accepted. -/
   | kernelsDisagree

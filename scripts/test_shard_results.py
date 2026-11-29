@@ -1,7 +1,10 @@
 """Tests of pilot/shard_results.py's rules, which scripts/test-pilot-shard.sh runs: the step found by
-its own header in a raw job log, lines split at newlines alone, and which attempt counts. They
-need no network. Run them with `python3 -B`, so that importing the collector leaves no bytecode.
+its own header in a raw job log, lines split at newlines alone, the swap a result records, and
+which attempt counts. They need no network. Run them with `python3 -B`, so that importing the
+collector leaves no bytecode.
 """
+import io
+import json
 import os
 import sys
 
@@ -54,8 +57,8 @@ except SystemExit:
 for line, want in (("result: X: outOfMemory in 5 s (cap 9 s), 1 MB free; y", "outOfMemory"),
                    ("result: X: notStarted, with 1 s of the job left", "notStarted")):
     check(f"{want} is read", sr.RESULT.match(line).group(2), want)
-# scripts/pilot-shard.sh now puts the swap allowance after the cap. The collector still reads the
-# status, the seconds and the cap.
+# scripts/pilot-shard.sh puts the swap allowance after the cap. The collector reads the status,
+# the seconds and the cap as before, and the swap as well.
 for line in ("result: X: tooLarge in 20000 s (cap 20000 s), swap 16G, 1 MB free; y",
              "result: X: notStarted, with 1 s of the job left, swap 0"):
     m = sr.RESULT.match(line)
@@ -63,6 +66,25 @@ for line in ("result: X: tooLarge in 20000 s (cap 20000 s), swap 16G, 1 MB free;
 check("its seconds and cap are read",
       sr.RESULT.match("result: X: tooLarge in 20000 s (cap 20000 s), swap 16G, 1 MB free; y").group(3, 4),
       ("20000", "20000"))
+check("the swap is read after the cap, or after the time left",
+      [sr.RESULT.match(line).group(5) for line in (
+          "result: X: tooLarge in 20000 s (cap 20000 s), swap 16G, 1 MB free; y",
+          "result: X: accepted in 5 s (cap 9 s), swap 0, 1 MB free; y",
+          "result: X: notStarted, with 1 s of the job left, swap 512M")],
+      ["16G", "0", "512M"])
+check("a result line from before swap gives none, even with a swap in its detail",
+      [sr.RESULT.match(line).group(5) for line in (
+          "result: X: outOfMemory in 5 s (cap 9 s), 1 MB free; y, swap 16G, z",
+          "result: X: notStarted, with 1 s of the job left")],
+      [None, None])
+check("a swap line is read", sr.SWAP.match("swap: X: allowance=16G swap_peak_mb=12894").group(2),
+      "allowance=16G swap_peak_mb=12894")
+check("an unrecorded swap peak is read",
+      sr.SWAP.match("swap: X: allowance=0 swap_peak_mb=-").group(2), "allowance=0 swap_peak_mb=-")
+check("the job's own swap line isn't a challenge's",
+      sr.SWAP.match("swap: 16G for each challenge's unit, none for the probes"), None)
+check("a marked swap line isn't read",
+      sr.SWAP.match("    comparator| swap: X: allowance=99G swap_peak_mb=9"), None)
 check("a unit line is read",
       sr.UNIT.match("unit: X: result=oom-kill code=killed status=KILL peak_mb=13312 oom_kills=1").group(2),
       "result=oom-kill code=killed status=KILL peak_mb=13312 oom_kills=1")
@@ -89,6 +111,26 @@ check("the first evidence stands, after unknowns",
       status("buildError", "accepted", "tooLarge", "rejected")["i"], 1)
 check("the statuses the collector reads are all unknown or evidence",
       set(sr.RESULT.pattern.split("(")[2].split(")")[0].split("|")) - (sr.UNKNOWN | sr.EVIDENCE), set())
+
+# The collector end to end, with GitHub left out: two jobs' logs, one from before swap and one
+# with it. Each attempt records the swap its own log gives, and one whose log gives none, none.
+JOBS = {1: lines(H, "result: Old: outOfMemory in 5 s (cap 9 s), 1 MB free; y"),
+        2: lines(H, "swap: 16G for each challenge's unit, none for the probes",
+                 "swap: New: allowance=16G swap_peak_mb=7",
+                 "result: New: accepted in 5 s (cap 9 s), swap 16G, 1 MB free; y")}
+sr.run_jobs = lambda run: ("0" * 40, 1, [{"name": f"Shard s{i} (trusted)", "id": i, "attempt": 1,
+                                         "conclusion": "success", "html_url": f"job {i}"}
+                                        for i in JOBS])
+sr.job_log = lambda i: JOBS[i].encode("utf-8")
+sys.argv, sys.stdout = ["shard_results.py", "1"], io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+sr.main()
+sys.stdout.flush()
+sys.stdout.seek(0)
+collected, sys.stdout = json.load(sys.stdout), sys.__stdout__
+check("each attempt records the swap its own log gives, and only that",
+      {c["name"]: {k: a[k] for a in c["attempts"] for k in ("swap", "swapMax") if k in a}
+       for c in collected["challenges"]},
+      {"Old": {}, "New": {"swap": "allowance=16G swap_peak_mb=7", "swapMax": "16G"}})
 
 print("test_shard_results.py: " + ("FAILED" if failed else "passed"))
 sys.exit(1 if failed else 0)

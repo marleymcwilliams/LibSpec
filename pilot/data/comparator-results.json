@@ -952,6 +952,162 @@
    ],
    "noLog": [],
    "notFinished": []
+  },
+  {
+   "run": 42540237805,
+   "url": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805",
+   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+   "attempts": 1,
+   "logs": [
+    {
+     "job": 128914788817,
+     "attempt": 1,
+     "shard": "control",
+     "file": "run-42540237805-job-128914788817-control.log",
+     "sha256": "e00d6cacbc4893cc262bc4637ac8b292d6ed70759b4ce033ca95c057813d73cc"
+    },
+    {
+     "job": 128914788818,
+     "attempt": 1,
+     "shard": "solo-UniversalTensorSquares",
+     "file": "run-42540237805-job-128914788818-solo-UniversalTensorSquares.log",
+     "sha256": "4ec1892dc3be1c56d8fd2ae58d7970ebe32c0f70aaae558ca947351ca31719df"
+    },
+    {
+     "job": 128914788827,
+     "attempt": 1,
+     "shard": "solo-SnakyTwentyOne",
+     "file": "run-42540237805-job-128914788827-solo-SnakyTwentyOne.log",
+     "sha256": "b058635f9ac6cef96fd6008e2103192c50d57cf6e72477602696bc535c68bc37"
+    },
+    {
+     "job": 128914788829,
+     "attempt": 1,
+     "shard": "solo-ContinuumCoulombHardness",
+     "file": "run-42540237805-job-128914788829-solo-ContinuumCoulombHardness.log",
+     "sha256": "9f4d33a21d8267d38384bf82ad44a3e9ef6e471407a321f331703763976ee9cc"
+    },
+    {
+     "job": 128914788861,
+     "attempt": 1,
+     "shard": "solo-NuclearUltrapower",
+     "file": "run-42540237805-job-128914788861-solo-NuclearUltrapower.log",
+     "sha256": "bb0511af03ddef4735bbab4dd256a8379cd37b87cf85abd9c014f498e99bce84"
+    },
+    {
+     "job": 128914788873,
+     "attempt": 1,
+     "shard": "solo-CycleCliqueRamsey",
+     "file": "run-42540237805-job-128914788873-solo-CycleCliqueRamsey.log",
+     "sha256": "f88faac6c9adf0421d87f34f6f8e5f1a10e61ede882bbd53094d453b7f4a274e"
+    },
+    {
+     "job": 128914788910,
+     "attempt": 1,
+     "shard": "solo-SubexponentialSAT",
+     "file": "run-42540237805-job-128914788910-solo-SubexponentialSAT.log",
+     "sha256": "838e1313c757df43186917b82b7622e37503a50d798b925d48dd4368519bea5f"
+    },
+    {
+     "job": 128914788957,
+     "attempt": 1,
+     "shard": "solo-CoarseAssembly",
+     "file": "run-42540237805-job-128914788957-solo-CoarseAssembly.log",
+     "sha256": "ae5bd261270c6b1036b3d3831229662f3929f55d148136c5ae8efd4814415886"
+    }
+   ],
+   "noLog": [],
+   "notFinished": []
+  },
+  {
+   "run": 43063345977,
+   "url": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "attempts": 1,
+   "logs": [
+    {
+     "job": 130675919321,
+     "attempt": 1,
+     "shard": "solo-ErdosReciprocal",
+     "file": "run-43063345977-job-130675919321-solo-ErdosReciprocal.log",
+     "sha256": "1771b7ee71dfad04d9f8c22fb89e7ae5a6ad0f27c8c2e3a996a36c82ea029670"
+    },
+    {
+     "job": 130675919414,
+     "attempt": 1,
+     "shard": "solo-TamingCompatibility",
+     "file": "run-43063345977-job-130675919414-solo-TamingCompatibility.log",
+     "sha256": "022c40f8f09819ab6014583c61a2230f54dd271f1aee7c560df60823cc03675b"
+    },
+    {
+     "job": 130675919416,
+     "attempt": 1,
+     "shard": "control",
+     "file": "run-43063345977-job-130675919416-control.log",
+     "sha256": "b96627ac6d1b7e30eaded0ed716e8521c32d8de48b4f30e80df462dada9041fb"
+    },
+    {
+     "job": 130675919426,
+     "attempt": 1,
+     "shard": "solo-MUBSix",
+     "file": "run-43063345977-job-130675919426-solo-MUBSix.log",
+     "sha256": "e1d1fd9eabb5f8a5801511eec8555edec06d6b04f812c94b71bc13971f27c8fd"
+    },
+    {
+     "job": 130675919653,
+     "attempt": 1,
+     "shard": "solo-PlanarPacking",
+     "file": "run-43063345977-job-130675919653-solo-PlanarPacking.log",
+     "sha256": "c5fbe12f2b4d264b66507c31f367e0e119bc155775dd15bbeadcff71641c51b0"
+    }
+   ],
+   "noLog": [],
+   "notFinished": []
+  },
+  {
+   "run": 43510119628,
+   "url": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "attempts": 1,
+   "logs": [
+    {
+     "job": 132181641698,
+     "attempt": 1,
+     "shard": "solo-SnakyTwentyOne",
+     "file": "run-43510119628-job-132181641698-solo-SnakyTwentyOne.log",
+     "sha256": "1076c336a422fcedbb172c85f317d048f3e0207eb1f4416aad7cd7644ff1d8f8"
+    },
+    {
+     "job": 132181641742,
+     "attempt": 1,
+     "shard": "control",
+     "file": "run-43510119628-job-132181641742-control.log",
+     "sha256": "308bb218102e688a22cb62cab456cc10788274328822bbb0692580e40808556f"
+    },
+    {
+     "job": 132181641781,
+     "attempt": 1,
+     "shard": "solo-CoarseAssembly",
+     "file": "run-43510119628-job-132181641781-solo-CoarseAssembly.log",
+     "sha256": "aae9fb269092ce8027b2dc38c5ffc508e31e4c6dc03c8727b8e9646881a3270f"
+    },
+    {
+     "job": 132181641788,
+     "attempt": 1,
+     "shard": "solo-SubexponentialSAT",
+     "file": "run-43510119628-job-132181641788-solo-SubexponentialSAT.log",
+     "sha256": "c8a9e95ee0dab89735786e9f32698dd6cacf3863d95bb83d7ee60ed95d897cb0"
+    },
+    {
+     "job": 132181641830,
+     "attempt": 1,
+     "shard": "solo-NuclearUltrapower",
+     "file": "run-43510119628-job-132181641830-solo-NuclearUltrapower.log",
+     "sha256": "6f82d31d54493727f731c5bad540b58c25ba19c60152d0ccbaf8ee504a3e7a4d"
+    }
+   ],
+   "noLog": [],
+   "notFinished": []
   }
  ],
  "results": {
@@ -1007,7 +1163,7 @@
   "CirculantHadamard": "accepted",
   "ClassicalON": "accepted",
   "CliqueFreeLog": "accepted",
-  "CoarseAssembly": "outOfMemory",
+  "CoarseAssembly": "accepted",
   "CoboundaryExpanders": "accepted",
   "CommonBasesFPRAS": "accepted",
   "CommutingDerivations": "accepted",
@@ -1036,7 +1192,7 @@
   "CriticalZ3": "accepted",
   "CrouzeixHilbert": "accepted",
   "CubicTorus": "accepted",
-  "CycleCliqueRamsey": "outOfMemory",
+  "CycleCliqueRamsey": "tooLarge",
   "CycleDecomposition": "accepted",
   "CylinderCovering": "accepted",
   "DaugavetModuli": "accepted",
@@ -1200,7 +1356,7 @@
   "NavierStokesVelocity": "accepted",
   "NodalLength": "accepted",
   "NoiselessRegression": "accepted",
-  "NuclearUltrapower": "outOfMemory",
+  "NuclearUltrapower": "accepted",
   "OccupiedOverlap": "accepted",
   "OddKaplansky": "accepted",
   "OneTapeSpace": "accepted",
@@ -1293,7 +1449,7 @@
   "SmoothYau": "accepted",
   "SnakyCertificate": "accepted",
   "SnakyConditional": "accepted",
-  "SnakyTwentyOne": "outOfMemory",
+  "SnakyTwentyOne": "accepted",
   "SoftChannel204": "accepted",
   "SolenoidalSheetPrograms": "accepted",
   "SphericalField": "accepted",
@@ -1311,7 +1467,7 @@
   "StrongThinTree": "accepted",
   "StronglyRayleighDPP": "accepted",
   "StructuralCrouzeix": "accepted",
-  "SubexponentialSAT": "outOfMemory",
+  "SubexponentialSAT": "accepted",
   "SubpolynomialLp": "accepted",
   "SubsphereCurrent": "accepted",
   "Superstring": "accepted",
@@ -1324,7 +1480,7 @@
   "Tachikawa": "accepted",
   "TalagrandDiscreteConvexity": "accepted",
   "TalagrandExpectationThreshold": "accepted",
-  "TamingCompatibility": "outOfMemory",
+  "TamingCompatibility": "accepted",
   "ThomasonModelStructures": "accepted",
   "ThompsonNonamenability": "accepted",
   "ThorpFirstReciprocal": "accepted",
@@ -2018,6 +2174,46 @@
      "attempt": 1,
      "libspecCommit": "ff72a3109850873d0cd888c5909f03b0220a7690",
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510/job/124596648886"
+    },
+    {
+     "shard": "control",
+     "status": "accepted",
+     "seconds": 263,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788817",
+     "unit": "result=success code=exited status=0 peak_mb=6650 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=495 lean_rss_mb=6770 nanoda_anon_mb=358 unit_anon_mb=1923 samples=52"
+    },
+    {
+     "shard": "control",
+     "status": "accepted",
+     "seconds": 166,
+     "capSeconds": 20128,
+     "run": 43063345977,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919416",
+     "unit": "result=success code=exited status=0 peak_mb=7382 oom_kills=0",
+     "sample": "threads=2 lean_max=2 lean_anon_mb=529 lean_rss_mb=6788 nanoda_anon_mb=339 unit_anon_mb=2456 samples=33",
+     "swap": "allowance=16G swap_peak_mb=0",
+     "swapMax": "16G"
+    },
+    {
+     "shard": "control",
+     "status": "accepted",
+     "seconds": 239,
+     "capSeconds": 20099,
+     "run": 43510119628,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641742",
+     "unit": "result=success code=exited status=0 peak_mb=7035 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=518 lean_rss_mb=6793 nanoda_anon_mb=358 unit_anon_mb=1950 samples=47",
+     "swap": "allowance=16G swap_peak_mb=0",
+     "swapMax": "16G"
     }
    ]
   },
@@ -2576,15 +2772,17 @@
   {
    "name": "CoarseAssembly",
    "shard": "solo-CoarseAssembly",
-   "status": "outOfMemory",
-   "seconds": 1223,
-   "capSeconds": 18000,
-   "run": 42065367459,
+   "status": "accepted",
+   "seconds": 11479,
+   "capSeconds": 20119,
+   "run": 43510119628,
    "attempt": 1,
-   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052979",
-   "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=10822 lean_rss_mb=12141 nanoda_anon_mb=0 unit_anon_mb=12854 samples=244",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641781",
+   "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=13027 lean_rss_mb=14196 nanoda_anon_mb=9777 unit_anon_mb=13244 samples=2295",
+   "swap": "allowance=16G swap_peak_mb=10097",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "b23",
@@ -2618,6 +2816,32 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052979",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=10822 lean_rss_mb=12141 nanoda_anon_mb=0 unit_anon_mb=12854 samples=244"
+    },
+    {
+     "shard": "solo-CoarseAssembly",
+     "status": "outOfMemory",
+     "seconds": 4045,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788957",
+     "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=11033 lean_rss_mb=12382 nanoda_anon_mb=0 unit_anon_mb=13053 samples=808"
+    },
+    {
+     "shard": "solo-CoarseAssembly",
+     "status": "accepted",
+     "seconds": 11479,
+     "capSeconds": 20119,
+     "run": 43510119628,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641781",
+     "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=13027 lean_rss_mb=14196 nanoda_anon_mb=9777 unit_anon_mb=13244 samples=2295",
+     "swap": "allowance=16G swap_peak_mb=10097",
+     "swapMax": "16G"
     }
    ]
   },
@@ -2890,14 +3114,14 @@
    "name": "ContinuumCoulombHardness",
    "shard": "solo-ContinuumCoulombHardness",
    "status": "outOfMemory",
-   "seconds": 6300,
+   "seconds": 8186,
    "capSeconds": 18000,
-   "run": 42065367459,
+   "run": 42540237805,
    "attempt": 1,
    "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052614",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788829",
    "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=11025 lean_rss_mb=12348 nanoda_anon_mb=0 unit_anon_mb=12749 samples=1259",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=10924 lean_rss_mb=12835 nanoda_anon_mb=0 unit_anon_mb=12444 samples=1636",
    "attempts": [
     {
      "shard": "b08",
@@ -2931,6 +3155,18 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052614",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=11025 lean_rss_mb=12348 nanoda_anon_mb=0 unit_anon_mb=12749 samples=1259"
+    },
+    {
+     "shard": "solo-ContinuumCoulombHardness",
+     "status": "outOfMemory",
+     "seconds": 8186,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788829",
+     "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=10924 lean_rss_mb=12835 nanoda_anon_mb=0 unit_anon_mb=12444 samples=1636"
     }
    ]
   },
@@ -3305,15 +3541,15 @@
   {
    "name": "CycleCliqueRamsey",
    "shard": "solo-CycleCliqueRamsey",
-   "status": "outOfMemory",
-   "seconds": 2486,
+   "status": "tooLarge",
+   "seconds": 18000,
    "capSeconds": 18000,
-   "run": 42065367459,
+   "run": 42540237805,
    "attempt": 1,
    "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381053239",
-   "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=6501 lean_rss_mb=8646 nanoda_anon_mb=0 unit_anon_mb=13057 samples=497",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788873",
+   "unit": "result=timeout code=killed status=TERM peak_mb=13312 oom_kills=0",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=9027 lean_rss_mb=11926 nanoda_anon_mb=0 unit_anon_mb=10271 samples=3597",
    "attempts": [
     {
      "shard": "f189",
@@ -3347,6 +3583,18 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381053239",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=6501 lean_rss_mb=8646 nanoda_anon_mb=0 unit_anon_mb=13057 samples=497"
+    },
+    {
+     "shard": "solo-CycleCliqueRamsey",
+     "status": "tooLarge",
+     "seconds": 18000,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788873",
+     "unit": "result=timeout code=killed status=TERM peak_mb=13312 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=9027 lean_rss_mb=11926 nanoda_anon_mb=0 unit_anon_mb=10271 samples=3597"
     }
    ]
   },
@@ -4134,14 +4382,18 @@
   },
   {
    "name": "ErdosReciprocal",
-   "shard": "f159",
+   "shard": "solo-ErdosReciprocal",
    "status": "tooLarge",
-   "seconds": 18000,
-   "capSeconds": 18000,
-   "run": 41146560423,
+   "seconds": 20052,
+   "capSeconds": 20052,
+   "run": 43063345977,
    "attempt": 1,
-   "libspecCommit": "ff72a3109850873d0cd888c5909f03b0220a7690",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/41146560423/job/124374409983",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919321",
+   "unit": "result=timeout code=killed status=TERM peak_mb=13312 oom_kills=0",
+   "sample": "threads=2 lean_max=2 lean_anon_mb=6351 lean_rss_mb=12508 nanoda_anon_mb=0 unit_anon_mb=7040 samples=4004",
+   "swap": "allowance=16G swap_peak_mb=5462",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "f159",
@@ -4152,6 +4404,20 @@
      "attempt": 1,
      "libspecCommit": "ff72a3109850873d0cd888c5909f03b0220a7690",
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/41146560423/job/124374409983"
+    },
+    {
+     "shard": "solo-ErdosReciprocal",
+     "status": "tooLarge",
+     "seconds": 20052,
+     "capSeconds": 20052,
+     "run": 43063345977,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919321",
+     "unit": "result=timeout code=killed status=TERM peak_mb=13312 oom_kills=0",
+     "sample": "threads=2 lean_max=2 lean_anon_mb=6351 lean_rss_mb=12508 nanoda_anon_mb=0 unit_anon_mb=7040 samples=4004",
+     "swap": "allowance=16G swap_peak_mb=5462",
+     "swapMax": "16G"
     }
    ]
   },
@@ -6586,14 +6852,18 @@
   },
   {
    "name": "MUBSix",
-   "shard": "c-MUBSix",
+   "shard": "solo-MUBSix",
    "status": "tooLarge",
-   "seconds": 18001,
-   "capSeconds": 18000,
-   "run": 41181960510,
+   "seconds": 20000,
+   "capSeconds": 20000,
+   "run": 43063345977,
    "attempt": 1,
-   "libspecCommit": "ff72a3109850873d0cd888c5909f03b0220a7690",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510/job/124596648367",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919426",
+   "unit": "result=timeout code=killed status=TERM peak_mb=11494 oom_kills=0",
+   "sample": "threads=2 lean_max=2 lean_anon_mb=2194 lean_rss_mb=9840 nanoda_anon_mb=0 unit_anon_mb=4043 samples=3998",
+   "swap": "allowance=16G swap_peak_mb=1145",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "c-MUBSix",
@@ -6604,6 +6874,20 @@
      "attempt": 1,
      "libspecCommit": "ff72a3109850873d0cd888c5909f03b0220a7690",
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/41181960510/job/124596648367"
+    },
+    {
+     "shard": "solo-MUBSix",
+     "status": "tooLarge",
+     "seconds": 20000,
+     "capSeconds": 20000,
+     "run": 43063345977,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919426",
+     "unit": "result=timeout code=killed status=TERM peak_mb=11494 oom_kills=0",
+     "sample": "threads=2 lean_max=2 lean_anon_mb=2194 lean_rss_mb=9840 nanoda_anon_mb=0 unit_anon_mb=4043 samples=3998",
+     "swap": "allowance=16G swap_peak_mb=1145",
+     "swapMax": "16G"
     }
    ]
   },
@@ -7217,15 +7501,17 @@
   {
    "name": "NuclearUltrapower",
    "shard": "solo-NuclearUltrapower",
-   "status": "outOfMemory",
-   "seconds": 1202,
-   "capSeconds": 18000,
-   "run": 42065367459,
+   "status": "accepted",
+   "seconds": 13733,
+   "capSeconds": 20029,
+   "run": 43510119628,
    "attempt": 1,
-   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052673",
-   "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=11544 lean_rss_mb=12961 nanoda_anon_mb=0 unit_anon_mb=13055 samples=240",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641830",
+   "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=12954 lean_rss_mb=14112 nanoda_anon_mb=9767 unit_anon_mb=13260 samples=2745",
+   "swap": "allowance=16G swap_peak_mb=10156",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "b25",
@@ -7259,6 +7545,32 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052673",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=11544 lean_rss_mb=12961 nanoda_anon_mb=0 unit_anon_mb=13055 samples=240"
+    },
+    {
+     "shard": "solo-NuclearUltrapower",
+     "status": "outOfMemory",
+     "seconds": 1536,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788861",
+     "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=11408 lean_rss_mb=12613 nanoda_anon_mb=0 unit_anon_mb=13056 samples=307"
+    },
+    {
+     "shard": "solo-NuclearUltrapower",
+     "status": "accepted",
+     "seconds": 13733,
+     "capSeconds": 20029,
+     "run": 43510119628,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641830",
+     "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=12954 lean_rss_mb=14112 nanoda_anon_mb=9767 unit_anon_mb=13260 samples=2745",
+     "swap": "allowance=16G swap_peak_mb=10156",
+     "swapMax": "16G"
     }
    ]
   },
@@ -7939,14 +8251,16 @@
    "name": "PlanarPacking",
    "shard": "solo-PlanarPacking",
    "status": "tooLarge",
-   "seconds": 18001,
-   "capSeconds": 18000,
-   "run": 42065367459,
+   "seconds": 20091,
+   "capSeconds": 20091,
+   "run": 43063345977,
    "attempt": 1,
-   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052510",
-   "unit": "result=timeout code=killed status=TERM peak_mb=12841 oom_kills=0",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=4805 lean_rss_mb=8558 nanoda_anon_mb=0 unit_anon_mb=9297 samples=3598",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919653",
+   "unit": "result=timeout code=killed status=TERM peak_mb=12584 oom_kills=0",
+   "sample": "threads=2 lean_max=2 lean_anon_mb=4861 lean_rss_mb=8206 nanoda_anon_mb=0 unit_anon_mb=8829 samples=4016",
+   "swap": "allowance=16G swap_peak_mb=1279",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "c-PlanarPacking",
@@ -7980,6 +8294,20 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052510",
      "unit": "result=timeout code=killed status=TERM peak_mb=12841 oom_kills=0",
      "sample": "threads=2 lean_max=2 lean_anon_mb=4805 lean_rss_mb=8558 nanoda_anon_mb=0 unit_anon_mb=9297 samples=3598"
+    },
+    {
+     "shard": "solo-PlanarPacking",
+     "status": "tooLarge",
+     "seconds": 20091,
+     "capSeconds": 20091,
+     "run": 43063345977,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919653",
+     "unit": "result=timeout code=killed status=TERM peak_mb=12584 oom_kills=0",
+     "sample": "threads=2 lean_max=2 lean_anon_mb=4861 lean_rss_mb=8206 nanoda_anon_mb=0 unit_anon_mb=8829 samples=4016",
+     "swap": "allowance=16G swap_peak_mb=1279",
+     "swapMax": "16G"
     }
    ]
   },
@@ -9765,15 +10093,17 @@
   {
    "name": "SnakyTwentyOne",
    "shard": "solo-SnakyTwentyOne",
-   "status": "outOfMemory",
-   "seconds": 1213,
-   "capSeconds": 18000,
-   "run": 42065367459,
+   "status": "accepted",
+   "seconds": 3752,
+   "capSeconds": 20019,
+   "run": 43510119628,
    "attempt": 1,
-   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052631",
-   "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=11386 lean_rss_mb=13149 nanoda_anon_mb=0 unit_anon_mb=12571 samples=242",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641698",
+   "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=13013 lean_rss_mb=14390 nanoda_anon_mb=5688 unit_anon_mb=13258 samples=750",
+   "swap": "allowance=16G swap_peak_mb=7963",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "b13",
@@ -9807,6 +10137,32 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052631",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=11386 lean_rss_mb=13149 nanoda_anon_mb=0 unit_anon_mb=12571 samples=242"
+    },
+    {
+     "shard": "solo-SnakyTwentyOne",
+     "status": "outOfMemory",
+     "seconds": 1735,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788827",
+     "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=11833 lean_rss_mb=13236 nanoda_anon_mb=0 unit_anon_mb=13022 samples=346"
+    },
+    {
+     "shard": "solo-SnakyTwentyOne",
+     "status": "accepted",
+     "seconds": 3752,
+     "capSeconds": 20019,
+     "run": 43510119628,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641698",
+     "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=13013 lean_rss_mb=14390 nanoda_anon_mb=5688 unit_anon_mb=13258 samples=750",
+     "swap": "allowance=16G swap_peak_mb=7963",
+     "swapMax": "16G"
     }
    ]
   },
@@ -10286,15 +10642,17 @@
   {
    "name": "SubexponentialSAT",
    "shard": "solo-SubexponentialSAT",
-   "status": "outOfMemory",
-   "seconds": 12602,
-   "capSeconds": 18000,
-   "run": 42065367459,
+   "status": "accepted",
+   "seconds": 16366,
+   "capSeconds": 20080,
+   "run": 43510119628,
    "attempt": 1,
-   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052939",
-   "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=10130 lean_rss_mb=12098 nanoda_anon_mb=0 unit_anon_mb=12783 samples=2519",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641788",
+   "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=9645 lean_rss_mb=13896 nanoda_anon_mb=13224 unit_anon_mb=13224 samples=3272",
+   "swap": "allowance=16G swap_peak_mb=12894",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "f378",
@@ -10328,6 +10686,32 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052939",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=10130 lean_rss_mb=12098 nanoda_anon_mb=0 unit_anon_mb=12783 samples=2519"
+    },
+    {
+     "shard": "solo-SubexponentialSAT",
+     "status": "tooLarge",
+     "seconds": 18000,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788910",
+     "unit": "result=timeout code=killed status=TERM peak_mb=13312 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=10140 lean_rss_mb=12539 nanoda_anon_mb=0 unit_anon_mb=11464 samples=3599"
+    },
+    {
+     "shard": "solo-SubexponentialSAT",
+     "status": "accepted",
+     "seconds": 16366,
+     "capSeconds": 20080,
+     "run": 43510119628,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43510119628/job/132181641788",
+     "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=9645 lean_rss_mb=13896 nanoda_anon_mb=13224 unit_anon_mb=13224 samples=3272",
+     "swap": "allowance=16G swap_peak_mb=12894",
+     "swapMax": "16G"
     }
    ]
   },
@@ -10660,15 +11044,17 @@
   {
    "name": "TamingCompatibility",
    "shard": "solo-TamingCompatibility",
-   "status": "outOfMemory",
-   "seconds": 3430,
-   "capSeconds": 18000,
-   "run": 42065367459,
+   "status": "accepted",
+   "seconds": 4377,
+   "capSeconds": 20019,
+   "run": 43063345977,
    "attempt": 1,
-   "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052656",
-   "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=7863 lean_rss_mb=11413 nanoda_anon_mb=10292 unit_anon_mb=12392 samples=685",
+   "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919414",
+   "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+   "sample": "threads=2 lean_max=2 lean_anon_mb=7092 lean_rss_mb=12331 nanoda_anon_mb=11787 unit_anon_mb=13192 samples=874",
+   "swap": "allowance=16G swap_peak_mb=3972",
+   "swapMax": "16G",
    "attempts": [
     {
      "shard": "b21",
@@ -10702,6 +11088,20 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052656",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=7863 lean_rss_mb=11413 nanoda_anon_mb=10292 unit_anon_mb=12392 samples=685"
+    },
+    {
+     "shard": "solo-TamingCompatibility",
+     "status": "accepted",
+     "seconds": 4377,
+     "capSeconds": 20019,
+     "run": 43063345977,
+     "attempt": 1,
+     "libspecCommit": "3731bd70d310436da65f039d3131ae8b4ed149d6",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/43063345977/job/130675919414",
+     "unit": "result=success code=exited status=0 peak_mb=13312 oom_kills=0",
+     "sample": "threads=2 lean_max=2 lean_anon_mb=7092 lean_rss_mb=12331 nanoda_anon_mb=11787 unit_anon_mb=13192 samples=874",
+     "swap": "allowance=16G swap_peak_mb=3972",
+     "swapMax": "16G"
     }
    ]
   },
@@ -11634,14 +12034,14 @@
    "name": "UniversalTensorSquares",
    "shard": "solo-UniversalTensorSquares",
    "status": "outOfMemory",
-   "seconds": 1200,
+   "seconds": 3151,
    "capSeconds": 18000,
-   "run": 42065367459,
+   "run": 42540237805,
    "attempt": 1,
    "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
-   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052780",
+   "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788818",
    "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
-   "sample": "threads=2 lean_max=2 lean_anon_mb=6548 lean_rss_mb=11292 nanoda_anon_mb=0 unit_anon_mb=12850 samples=239",
+   "sample": "threads=1 lean_max=1 lean_anon_mb=11783 lean_rss_mb=13127 nanoda_anon_mb=0 unit_anon_mb=13050 samples=630",
    "attempts": [
     {
      "shard": "b13",
@@ -11675,6 +12075,18 @@
      "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42065367459/job/127381052780",
      "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
      "sample": "threads=2 lean_max=2 lean_anon_mb=6548 lean_rss_mb=11292 nanoda_anon_mb=0 unit_anon_mb=12850 samples=239"
+    },
+    {
+     "shard": "solo-UniversalTensorSquares",
+     "status": "outOfMemory",
+     "seconds": 3151,
+     "capSeconds": 18000,
+     "run": 42540237805,
+     "attempt": 1,
+     "libspecCommit": "b58db931ecfd312df46051df9f4ff286e22b00dd",
+     "job": "https://github.com/marleymcwilliams/LibSpec/actions/runs/42540237805/job/128914788818",
+     "unit": "result=oom-kill code=killed status=TERM peak_mb=13312 oom_kills=1",
+     "sample": "threads=1 lean_max=1 lean_anon_mb=11783 lean_rss_mb=13127 nanoda_anon_mb=0 unit_anon_mb=13050 samples=630"
     }
    ]
   },
