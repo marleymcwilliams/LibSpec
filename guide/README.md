@@ -49,9 +49,8 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 
 ## Next
 
-1. **The v1.2 release:** a full-strength Comparator run at the commit it tags, then Marley's tag, with the trusted jobs' logs as its assets.
-2. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
-3. **The roadmap step,** which Marley plans:
+1. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
+2. **The roadmap step,** which Marley plans:
    - re-plan Phase 8 ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-8-statement-review));
    - a monthly scheduled full-strength Comparator run, because the sandbox leans on the runner's Linux kernel, which GitHub changes without notice;
    - the Navier–Stokes regularity spine, which the master guide's checklist planned as a research notebook outside the guide's dependency graph ([the checklist](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#the-master-guides-checklist));
