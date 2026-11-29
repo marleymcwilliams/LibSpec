@@ -2,7 +2,7 @@
 
 This takes a fresh machine through building everything, running the checks, and reading off what is proved and what isn't. Each step says what you should see.
 
-**Which version.** It describes `main`: 39 frozen theorems, all proved. v1.0, the tag `v1.0`, had the first 26. `statements-v4` added eight more, which Milestone 4 proved ([the executable gate](guide/EXECUTABLE_GATE.md)). v1.1, the tag `v1.1` at `6f2ffae`, has all 34 proved and adds the pilot. `statements-v5` added four more, which Milestone 5 proved ([the changelog](guide/CHANGELOG.md#statements-v5)). `statements-v6` added one more, proved in the same PR ([the changelog](guide/CHANGELOG.md#statements-v6)). Where v1.0 or v1.1 differs, the step says so. The pilot in step 6 is what v1.1 adds.
+**Which version.** It describes `main`: 39 frozen theorems, all proved, and the pilot. [The changelog](guide/CHANGELOG.md) says what each statements version added.
 
 ## What you need
 
@@ -26,7 +26,7 @@ git clone https://github.com/marleymcwilliams/LibSpec.git
 cd LibSpec
 ```
 
-A clone brings the `statements-v*` tags with it, which the statements check needs. To check v1.0 exactly, run `git checkout v1.0` next. To check `main`, skip that.
+A clone brings the `statements-v*` tags with it, which the statements check needs. To check an older release, run `git checkout` with its tag next, and follow its own copy of this file. To check `main`, skip that.
 
 ## 2. Build
 
@@ -49,18 +49,19 @@ From the repository root:
 bash scripts/check.sh
 ```
 
-It runs eight steps and ends with `check.sh: passed`:
+It runs nine steps and ends with `check.sh: passed`:
 
 | Step | What it checks | What you should see |
 | --- | --- | --- |
 | Build | `lake build` again, which is quick once step 2 has run | no errors |
 | Forbidden tokens | no `sorry`, `admit`, `axiom` or native evaluation in `Proofs/`, `Lemmas/`, `Tests/`, `Harness/` or `Pilot/`, or in `lean/Gate.lean` | `ok` |
 | Axiom audit | `#print axioms` on every theorem in `Proofs/`, `Lemmas/`, `Tests/`, `Harness/` and `Pilot/` (`lean/AxiomAudit.lean`) | each theorem lists only `propext`, `Classical.choice` and `Quot.sound`, then `ok` |
-| Statements unchanged | `Defs.lean`, `Statements.lean`, their imports, the toolchain, the Mathlib pin and the lakefile, against the latest `statements-v*` tag | `ok (statements-v6): …` on `main`. It compares against the newest tag, so at v1.0 or v1.1 it fails, since a later version added statements they don't have |
-| CODEOWNERS | `.github/CODEOWNERS` gives `@marleymcwilliams` every file the statements check covers, and itself, by the path or a directory above it (`scripts/codeowners_check.py`), and that check fails on CODEOWNERS files of its own when it should (`scripts/test-codeowners-check.sh`). v1.0 and v1.1 don't have this step | `ok: @marleymcwilliams owns all 6: …`, then an `ok` for each case |
-| No `archive/` | `archive/` isn't committed, staged or untracked, and `fixtures/sirusc/` is SirusSC's `specchain/algebra/` as at `v1.1`, committed and in the working tree (`scripts/archive-check.sh`), and that check fails on a throwaway repository when it should (`scripts/test-archive-check.sh`). v1.0 doesn't have this step; at v1.1 it checks that `archive/` is unchanged | `ok: no archive/, and fixtures/sirusc/ is tree b6fa9d4…, with nothing uncommitted`, then an `ok` for each case |
-| The pilot's Python | the collectors' metamorphic tests, on a release in miniature with no network: a metric or a reordering changes no record, and a README the collector can't read stops it (`scripts/test_collect.py`). Then the reading lists' and the results collector's rules (`scripts/test_reading_list.py` and `scripts/test_shard_results.py`). v1.0 and v1.1 don't have this step. On Windows, run it with `PYTHON=python` | an `ok` for each check, then `test_collect.py: passed`, `test_reading_list.py: passed` and `test_shard_results.py: passed` |
-| Links | every relative link in the Markdown, and every permanent link into this repository in any file, outside `archive/`: the file and heading each names, and for a permanent link, a full commit id or a pinned tag (`scripts/check-links.py`). Then that check fails on a throwaway repository when it should (`scripts/test-check-links.sh`). v1.0 doesn't have this step, and v1.1 checks only relative links. On Windows, run it with `PYTHON=python` | `… links checked, 0 broken`, then `… permanent links and 2 pinned tags checked, 0 broken`, then an `ok` for each case |
+| Statements unchanged | `Defs.lean`, `Statements.lean`, their imports, the toolchain, the Mathlib pin and the lakefile, against the latest `statements-v*` tag | `ok (statements-v6): …` on `main`. It compares against the newest tag, so at an older release's tag it fails, since a later version added statements that release doesn't have |
+| CODEOWNERS | `.github/CODEOWNERS` gives `@marleymcwilliams` every file the statements check covers, and itself, by the path or a directory above it (`scripts/codeowners_check.py`), and that check fails on CODEOWNERS files of its own when it should (`scripts/test-codeowners-check.sh`) | `ok: @marleymcwilliams owns all 6: …`, then an `ok` for each case |
+| No `archive/` | `archive/` isn't committed, staged or untracked, and `fixtures/sirusc/` is SirusSC's `specchain/algebra/` as at `v1.1`, committed and in the working tree (`scripts/archive-check.sh`), and that check fails on a throwaway repository when it should (`scripts/test-archive-check.sh`) | `ok: no archive/, and fixtures/sirusc/ is tree b6fa9d4…, with nothing uncommitted`, then an `ok` for each case |
+| The pilot's Python | the collectors' metamorphic tests, on a release in miniature with no network: a metric or a reordering changes no record, and a README the collector can't read stops it (`scripts/test_collect.py`). Then the reading lists' and the results collector's rules (`scripts/test_reading_list.py` and `scripts/test_shard_results.py`). On Windows, run it with `PYTHON=python` | an `ok` for each check, then `test_collect.py: passed`, `test_reading_list.py: passed` and `test_shard_results.py: passed` |
+| Links | every relative link in the Markdown, and every permanent link into this repository in any file, outside `archive/`: the file and heading each names, and for a permanent link, a full commit id or a pinned tag (`scripts/check-links.py`). Then that check fails on a throwaway repository when it should (`scripts/test-check-links.sh`). On Windows, run it with `PYTHON=python` | `… links checked, 0 broken`, then `… permanent links and 2 pinned tags checked, 0 broken`, then an `ok` for each case |
+| Word budgets | the words in `CLAUDE.md`, in `guide/README.md`, and in `guide/` without `STATEMENTS_REVIEW.md`, as `wc -w` counts them in the C locale, each within its budget in `scripts/check.sh`. Then a budget of exactly `CLAUDE.md`'s words must pass it, and one word less must fail it | an `ok` line for each, with its count and its budget, then one for that test |
 
 To replay every module through Lean's kernel as well, as CI does:
 
@@ -82,7 +83,7 @@ bash scripts/build-comparator-tools.sh ~/comparator-tools
 PATH="$HOME/comparator-tools/bin:$PATH" bash scripts/comparator.sh
 ```
 
-It runs a self-test, in which a correct fixture must pass and a mutant must be rejected. Then it checks every proof, and lists the frozen theorems not yet proved. You should see "Your solution is okay!", and "none" under "Frozen theorems not yet proved", on `main`, at v1.0 and at v1.1 alike.
+It runs a self-test, in which a correct fixture must pass and a mutant must be rejected. Then it checks every proof, and lists the frozen theorems not yet proved. You should see "Your solution is okay!", and "none" under "Frozen theorems not yet proved", on `main`.
 
 **The full-strength run** is the gold-standard check that the Lean reference's ["Validating Proofs"](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) chapter describes. It adds three things to the everyday run:
 - **A second kernel:** nanoda checks the solution as well as Lean's own kernel.
@@ -90,7 +91,7 @@ It runs a self-test, in which a correct fixture must pass and a mutant must be r
 - **A clean start:** a fresh checkout, where nothing but the trusted statements is built outside the sandbox. The script checks that the wrapper is in force before Comparator runs.
 
 There are two ways to run it:
-- **On GitHub:** Actions, "Comparator (full strength)", "Run workflow" (`.github/workflows/comparator-full.yml`). To check v1.0, pick the tag `v1.0` under "Use workflow from". Its run summary lists the result.
+- **On GitHub:** Actions, "Comparator (full strength)", "Run workflow" (`.github/workflows/comparator-full.yml`). To check a release, pick its tag under "Use workflow from". Its run summary lists the result.
 - **On Linux or WSL**, on a fresh clone:
 
   ```bash
@@ -100,7 +101,7 @@ There are two ways to run it:
   PATH="$HOME/comparator-full-tools/bin:$PATH" bash scripts/comparator-full.sh
   ```
 
-  On `main` it ends with `comparator-full.sh: passed (39 theorems, Lean kernel and nanoda, full sandbox)`, at v1.1 with the same line for 34 theorems, and at v1.0 for 26. Don't run step 2 first: Comparator's guarantee assumes the proofs were never built outside its sandbox, and the script stops if they were.
+  On `main` it ends with `comparator-full.sh: passed (39 theorems, Lean kernel and nanoda, full sandbox)`. Don't run step 2 first: Comparator's guarantee assumes the proofs were never built outside its sandbox, and the script stops if they were.
 
   `lake exe cache get` itself is allowed: it downloads Mathlib, not the proofs. On WSL, enable systemd first (`systemd=true` under `[boot]` in `/etc/wsl.conf`, then `wsl --shutdown`). landrun also needs a kernel with Landlock; if WSL's kernel lacks it, the self-test fails before anything is checked.
 
@@ -185,7 +186,7 @@ grep -hE '^[^ ]+ (unit|sample|result): ' pilot-logs/*.log
    gh workflow run pilot-shards.yml --ref pilot/runs -f shards='["control"]'
    ```
 
-   It takes about 15 minutes. The log of the job "Shard control (trusted)" should show `result: BogomolovPopInjectivity: accepted in … s (cap 18000 s), … MB free; Comparator's success line, and exit 0`.
+   It takes about 15 minutes. The log of the job "Shard control (trusted)" should show `result: BogomolovPopInjectivity: accepted in … s (cap 18000 s), swap 0, … MB free; Comparator's success line, and exit 0`.
 3. **Run what you want to check.** `shards` takes names from `pilot/data/shard-plan.json`, or `solo-<Challenge>` for one challenge in a job of its own. Adding `-f lean_threads=2` sets `LEAN_NUM_THREADS`, so a build runs fewer Lean processes at once. That can keep it under the memory limit, at some cost in time. On `SnakyCertificate`, the largest Lean process's anonymous memory barely changed, though the run without it was killed early, so don't count on it for a module that's too big on its own:
 
    ```bash

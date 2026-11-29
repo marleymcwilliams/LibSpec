@@ -50,10 +50,9 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 
 ## Next
 
-1. **Trim PR 5:** the long references, with a word budget.
-2. **The results PR** for the Comparator reruns since v1.1, then the v1.2 release.
-3. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
-4. **The roadmap step,** which Marley plans:
+1. **The results PR** for the Comparator reruns since v1.1, then the v1.2 release.
+2. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
+3. **The roadmap step,** which Marley plans:
    - re-plan Phase 8 ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-8-statement-review));
    - a monthly scheduled full-strength Comparator run, because the sandbox leans on the runner's Linux kernel, which GitHub changes without notice;
    - the Navier–Stokes regularity spine, which the master guide's checklist planned as a research notebook outside the guide's dependency graph ([the checklist](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#the-master-guides-checklist));
@@ -93,12 +92,12 @@ While one is open, a red build on `main` is fixed before any new work, and a the
 | `lean/JSG/Pilot/` | Records to grades (`Core`), generated data, their proofs, the report's words (`Words`) |
 | `lean/AxiomAudit.lean`, `lean/ComparatorTargets.lean` | The axiom audit; the theorems Comparator must check |
 | `pilot/` | Collectors, generators, data and reports: [Generated files](#generated-files) |
-| `scripts/` | `check.sh` (build, token scan, axiom audit, statements, CODEOWNERS, archive, pilot-Python and link checks); Comparator, differential and pilot-shard runs; `blt-build.sbatch`, a sample BLT job |
+| `scripts/` | `check.sh` (build, token scan, axiom audit, statements, CODEOWNERS, archive, pilot-Python and link checks, and word budgets); Comparator, differential and pilot-shard runs; `blt-build.sbatch`, a sample BLT job |
 | `fixtures/sirusc/` | **Read-only.** SirusSC's code the differential test runs |
 | [GLOSSARY.md](GLOSSARY.md) | Canonical terms, each defined once, and the core objects |
 | [DEFECTS.md](DEFECTS.md) | The corpus's known defects, and their fixes |
 | [CONVENTIONS.md](CONVENTIONS.md) | Naming, and how the project is described outward |
-| [EXECUTABLE_GATE.md](EXECUTABLE_GATE.md) | Twins, differential tests, the pilot, where things run (runners and BLT, §4), decisions |
+| [EXECUTABLE_GATE.md](EXECUTABLE_GATE.md) | Twins, differential tests, the pilot's rules, where things run (runners and BLT, §4) |
 | [QUEUE.md](QUEUE.md) | Questions for Marley, at most three open |
 | [LOG.md](LOG.md) | Reversible decisions, newest first, added and never rewritten |
 | [IDEAS.md](IDEAS.md) | The parking lot |
