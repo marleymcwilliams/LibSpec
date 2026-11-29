@@ -3,7 +3,6 @@
 New ideas land here, never in the current milestone (stop rule 2).
 
 - openai/math (Oct 2026): reference for Phase 6 Comparator configs and the challenge/solution layout; its formalization.yaml is a model for a machine-readable layer map that CI could check. Certificate-style results are relevant to the Certificates option. Anything borrowed enters the layer map as "statement unreviewed".
-- Test the gate on that release: grade each result on axes such as "formal proof checked", "statement reviewed against the paper" and "novelty checked". Unknown axes must REJECT. A real-world must-pass/must-fail test set. Now proposed in [EXECUTABLE_GATE.md](EXECUTABLE_GATE.md): Q11–Q13 are answered, and Q14 is open.
 
 ## Found while drafting statements-v2
 
@@ -38,8 +37,6 @@ New ideas land here, never in the current milestone (stop rule 2).
 
 ## Found while running the pilot
 
-- **A golden check for the report.** `Gate.lean pilot` generates `pilot/reports/first-sample.md`, but nothing checks that the committed file still matches the Lean. CI could regenerate it and diff, as the differential step does for the corpus.
-- **The import graph before scaling.** The estimate in EXECUTABLE_GATE §4 assumes every module of the release is needed. Reading each module's `import` lines, as data, would give each challenge's real closure, so shards could be planned from module counts rather than by family.
 - **Reruns without rebuilding.** Almost all of a Comparator run is building the release from source. A build cache made inside the sandbox from the untrusted job's sources would make reruns cheap. But Comparator's README allows a prebuilt `.lake` only if it was obtained "without compromising your checking environment", so the cache would need its own trusted path.
 
 ## Found while scaling the pilot

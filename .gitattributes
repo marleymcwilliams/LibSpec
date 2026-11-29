@@ -1,3 +1,9 @@
 * text=auto eol=lf
 # Kept byte for byte as at v1.1, so the CRLF that ends q.py stays (scripts/archive-check.sh).
 fixtures/sirusc/** -text
+# Generated: regenerate them, never edit them by hand (guide/README.md, "Generated files").
+# GitHub folds their diffs in pull requests, and leaves them out of the language statistics.
+pilot/data/*.json linguist-generated=true
+pilot/reports/*.md linguist-generated=true
+lean/JSG/Pilot/Catalogue.lean linguist-generated=true
+lean/JSG/Pilot/Sample.lean linguist-generated=true

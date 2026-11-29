@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build, forbidden-token scan, axiom audit, statements-unchanged check, CODEOWNERS check, archive
-# check, the pilot's Python tests, and links.
+# check, the pilot's Python tests, links, and word budgets.
 # Runs locally (Git Bash on Windows) and in CI. Exits non-zero on any failure.
 set -euo pipefail
 
@@ -129,6 +129,54 @@ done
 step "Links, relative ones in the Markdown and permanent ones in every file, outside archive/ (scripts/check-links.py), and that check has teeth"
 "${PYTHON:-python3}" "$root/scripts/check-links.py" "$root" || fail=1
 bash "$root/scripts/test-check-links.sh" || fail=1
+
+# Word budgets, so the docs an agent reads can't grow back unnoticed. Words are what `wc -w`
+# counts in the C locale. STATEMENTS_REVIEW.md is exempt: it stays whole, and the frozen
+# statements' section 17 cites it. Raising a budget weakens this check, so it goes in
+# guide/QUEUE.md first (CLAUDE.md, "When to ask the human").
+words() {
+  local f w n=0
+  for f in "$@"; do
+    w="$(LC_ALL=C wc -w < "$f")" || return 1
+    n=$((n + w))
+  done
+  echo "$n"
+}
+budget() {  # budget LIMIT NAME FILE...: fails if the files hold more than LIMIT words
+  local limit="$1" name="$2" n
+  shift 2
+  n="$(words "$@")" || { echo "FAIL: couldn't count the words in $name"; return 1; }
+  if [ "$n" -le "$limit" ]; then
+    echo "ok: $name, $n words of $limit"
+  else
+    echo "FAIL: $name has $n words, over its budget of $limit: trim it, or queue a raise in guide/QUEUE.md"
+    return 1
+  fi
+}
+
+step "Word budgets for CLAUDE.md, guide/README.md, and guide/ without STATEMENTS_REVIEW.md, and that check has teeth"
+# guide/'s files as git sees them: committed, staged, or untracked and not ignored. With -z, git
+# doesn't quote a name such as one with an accent, which would hide its file from the count.
+guide_docs=()
+while IFS= read -r -d '' f; do
+  if [ "$f" != guide/STATEMENTS_REVIEW.md ] && [ -f "$root/$f" ]; then guide_docs+=("$root/$f"); fi
+done < <(git -C "$root" ls-files -z --cached --others --exclude-standard -- guide | LC_ALL=C sort -zu)
+budget 1300 CLAUDE.md "$root/CLAUDE.md" || fail=1
+budget 2000 guide/README.md "$root/guide/README.md" || fail=1
+if [ "${#guide_docs[@]}" -gt 0 ]; then
+  budget 22500 "guide/ without STATEMENTS_REVIEW.md (${#guide_docs[@]} files)" "${guide_docs[@]}" || fail=1
+else
+  echo "FAIL: git listed no files in guide/"
+  fail=1
+fi
+n="$(LC_ALL=C wc -w < "$root/CLAUDE.md")" || n=0
+if budget "$n" CLAUDE.md "$root/CLAUDE.md" > /dev/null &&
+  ! budget "$((n - 1))" CLAUDE.md "$root/CLAUDE.md" > /dev/null; then
+  echo "ok: a budget of CLAUDE.md's $n words passes it, and one of $((n - 1)) fails it"
+else
+  echo "FAIL: a word budget doesn't pass at its limit, or doesn't fail one word below it"
+  fail=1
+fi
 
 echo
 if [ "$fail" -ne 0 ]; then echo "check.sh: FAILED"; else echo "check.sh: passed"; fi
