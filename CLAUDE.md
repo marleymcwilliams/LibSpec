@@ -18,7 +18,8 @@
 
 ## Definition of done
 - `lake build` passes with no errors, and no warnings in files you touched.
-- No `sorry`, `admit`, `axiom`, or native evaluation (`native_decide`, `decide +native`).
+- No `sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`, `extern`, or native evaluation
+  (`native_decide`, `decide +native`).
 - `#print axioms` on each target shows only propext, Classical.choice, Quot.sound.
 - Every theorem has a named mutant, and `JSG/Tests/Mutants.lean` proves the mutant violates it.
   Prefer mutants taken from real defects in archive/, at the v1.1 tag, over invented ones.
