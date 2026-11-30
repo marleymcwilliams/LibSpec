@@ -20,8 +20,10 @@ def usage : String :=
   "usage: lake env lean --run Gate.lean COMMAND\n" ++
   "  report FILE           the verdict and report on one grade under one policy\n" ++
   "  corpus                every test vector, with the oracle's answer\n" ++
-  "  diff CORPUS ANSWERS   where ANSWERS differs from the oracle; exit 1 if anywhere\n" ++
-  "    --expect sirus      exit 1 unless it differs exactly where SirusSC's model does"
+  "  diff CORPUS ANSWERS   where ANSWERS differs from the oracle; exit 1 if anywhere.\n" ++
+  "                        ANSWERS must list every vector, with null where it has no code\n" ++
+  "    --expect sirus      exit 1 unless it differs exactly where SirusSC's model does,\n" ++
+  "                        and answers every vector SirusSC has code for"
 
 /-- Reads FILE, or standard input when FILE is `-`. -/
 def readInput (path : String) : IO String :=
@@ -52,7 +54,7 @@ def run (args : List String) : IO UInt32 := do
   | "diff" :: c :: a :: rest =>
     let model ← match rest with
       | [] => pure none
-      | ["--expect", "sirus"] => pure (some sirusModel)
+      | ["--expect", "sirus"] => pure (some (sirusModel, sirusAnswers))
       | _ =>
         IO.eprintln usage
         return 2

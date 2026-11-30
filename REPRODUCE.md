@@ -129,8 +129,9 @@ It ends with `differential.sh: passed`:
 | --- | --- | --- |
 | Golden examples | the `report` command on each input in `lean/JSG/Harness/examples/` | `ok` for each |
 | Corpus | `Gate.lean corpus` writes every test vector, with the oracle's answer | `3818 vectors` |
-| The corpus against its own answers | every vector and answer round-trips through the JSON, and matches the twins | `"disagreementCount":0` |
+| The corpus against its own answers | every vector and answer round-trips through the JSON, and matches the twins | `"disagreementCount":0`, then `ok: compared all 3818 vectors` |
 | SirusSC | its code in `fixtures/sirusc/`, run by `scripts/sirusc_adapter.py`, disagrees with the oracle exactly where its known defects predict | `"asExpected":true`, with 516 disagreements |
+| Refused answer files | the diff refuses an answer file that is empty, all null, leaves a vector out or lists one twice | an `ok` for each |
 
 The negative controls are theorems in `lean/JSG/Tests/Differential.lean`, so step 2's `lake build` has already checked that the corpus catches each of the 17 executable mutants.
 

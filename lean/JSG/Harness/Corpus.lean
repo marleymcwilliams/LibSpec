@@ -290,28 +290,37 @@ def entries (j : Json) : Except String (Array Json) :=
 
 /-- The `diff` command: recomputes the oracle's answer to every vector in the corpus,
     compares each answer the other file gives (`null` means unsupported, and is skipped), and
-    lists the vectors where they differ. Without a model, the flag says whether there were
-    none. With one, it also lists the answered vectors where the model differs from the
-    oracle, and the flag says whether the two lists are the same. -/
-def diffJson (corpusJ answersJ : Json) (model : Option Impl := none) :
+    lists the vectors where they differ. The other file must list every vector of the corpus
+    once, so that a file that answers nothing can't pass. Without a model, the flag says
+    whether there were no differences. A model comes with the vectors it has code for, and
+    each of those must be answered. The result then also lists the answered vectors where the
+    model differs from the oracle, and the flag says whether the two lists are the same. -/
+def diffJson (corpusJ answersJ : Json) (model : Option (Impl × (Vec → Bool)) := none) :
     Except String (Json × Bool) := do
   let vecs ← (← entries corpusJ).mapM fun e => do
     return ((← (← e.getObjVal? "id").getNat?), ← vecOfJson (← e.getObjVal? "vector"))
   let mut compared := 0
   let mut skipped := 0
+  let mut listed : Array Nat := #[]
   let mut differ : Array Nat := #[]
   let mut expected : Array Nat := #[]
   for e in ← entries answersJ do
     let id ← (← e.getObjVal? "id").getNat?
     let some (_, v) := (vecs[id]?.filter (·.1 = id)).orElse fun _ => vecs.find? (·.1 = id)
       | throw s!"no vector {id} in the corpus"
+    listed := listed.push id
     match e.getObjVal? "answer" with
-    | .ok .null | .error _ => skipped := skipped + 1
+    | .ok .null | .error _ =>
+      if let some (_, covers) := model then
+        if covers v then throw s!"vector {id} has no answer, but the model has code for it"
+      skipped := skipped + 1
     | .ok a =>
       compared := compared + 1
       if (← ansOfJson v a) != oracle.answer v then differ := differ.push id
-      if let some m := model then
+      if let some (m, _) := model then
         if disagrees m v then expected := expected.push id
+  unless listed.qsort (· < ·) == (vecs.map (·.1)).qsort (· < ·) do
+    throw "the answers must list every vector of the corpus, each once"
   let base := [("vectors", toJson vecs.size), ("compared", toJson compared),
     ("skipped", toJson skipped), ("disagreementCount", toJson differ.size),
     ("disagreements", Json.arr (differ.map fun i => toJson i))]
