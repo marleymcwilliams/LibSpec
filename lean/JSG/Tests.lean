@@ -9,5 +9,6 @@ import JSG.Tests.Readings
 /-!
 Root of the test modules, for the axiom audit (`lean/AxiomAudit.lean`). Import every
 file in `JSG/Tests/` here, except the Comparator fixtures in `JSG/Tests/Comparator/`,
-which contain `sorry` by design. The audit fails if a test file on disk isn't imported.
+which can't be imported together: the challenge, the solution and the mutant each declare
+`double_eq`. The audit fails if a test file on disk isn't imported.
 -/

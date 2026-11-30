@@ -18,7 +18,9 @@ A shard is a name from pilot/data/shard-plan.json, or solo-<Challenge> for one c
 a job of its own. A result is one of:
 - accepted: Comparator exited 0, after its success line;
 - rejected: Comparator exited 1 on one of its own rejections, a mismatched statement or
-  constant, a disallowed axiom, or the refusal of Lean's kernel;
+  constant, a disallowed axiom, or the refusal of Lean's kernel. The release's builds print
+  into Comparator's log, so a failed build or export is a buildError whatever lines come
+  before it, and Lean's kernel lines count only after Comparator's last "Exporting" line;
 - kernelsDisagree: nanoda failed while Lean's kernel accepted, and nanoda wasn't killed by
   SIGKILL. It stays unknown, and is flagged;
 - outOfMemory: the memory limit stopped it. systemd's result for its unit is oom-kill, or the
@@ -65,6 +67,7 @@ LEAN_KERNEL = "Running Lean default kernel on solution."
 LEAN_REFUSALS = ("Lean default kernel rejects the solution",
                  "Quotient post-check rejects the solution")
 LEAN_ACCEPTS = "Lean default kernel accepts the solution"
+EXPORTING = "Exporting "
 CORE = ("Init", "Std", "Lean", "Lake")
 UNIT_END = re.compile(r"result=(\S+) code=(\S+) status=(\S+) peak_bytes=(\d+|-) oom_kills=(\d+|-)"
                       r" swap_peak_bytes=(\d+|-)")
@@ -268,6 +271,15 @@ def sample_line(path):
     return line if SAMPLE.match(line) else "not recorded"
 
 
+def lean_kernel_line(text):
+    """Where the log's last line from Lean's kernel run starts, or -1. Comparator's sandboxed
+    builds print into the same log, so the release can print any line there. A kernel line
+    counts only after Comparator's last "Exporting" line: Comparator exports the solution after
+    building it, and runs Lean's kernel after that."""
+    j = text.rfind("\n" + LEAN_KERNEL)
+    return j if j > text.rfind("\n" + EXPORTING) else -1
+
+
 def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
     """(status, detail). The detail is LibSpec's own words, systemd's and the kernel's, never the
     release's. A unit the memory limit stopped is outOfMemory unless Comparator had already
@@ -297,9 +309,12 @@ def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
         return "buildError", f"Comparator exited with {code}, a crash or a signal"
     i = text.rfind("uncaught exception: ")
     message = text[i + len("uncaught exception: "):].strip() if i >= 0 else ""
+    # First, so that no line the release's build printed can turn a failed build into a rejection.
+    if message.startswith("Child exited with"):
+        return "buildError", "a sandboxed build or export failed"
     if message.startswith(REJECTIONS):
         return "rejected", "one of Comparator's own rejections: a mismatch or an axiom"
-    j = text.rfind(LEAN_KERNEL)
+    j = lean_kernel_line(text)
     if j >= 0 and any(r in text[j:] for r in LEAN_REFUSALS):
         return "rejected", "Lean's kernel refused the solution"
     m = re.match(r"nanoda exited with (-?\d+)\s*$", message)
@@ -309,8 +324,6 @@ def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
         if j >= 0 and LEAN_ACCEPTS in text[j:]:
             return "kernelsDisagree", f"nanoda exited with {m.group(1)} while Lean's kernel accepted"
         return "buildError", f"nanoda exited with {m.group(1)}, and Lean's kernel didn't accept"
-    if message.startswith("Child exited with"):
-        return "buildError", "a sandboxed build or export failed"
     return "buildError", "Comparator stopped before comparing"
 
 

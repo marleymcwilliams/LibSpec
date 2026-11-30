@@ -8,28 +8,32 @@ Axiom audit, run by `scripts/check.sh`.
 The script fails if anything audited here depends on an axiom other than `propext`,
 `Classical.choice` or `Quot.sound` (including `sorryAx`).
 
-`#audit_sweep` audits every theorem in every module it finds on disk under
+`#audit_sweep` audits every theorem and definition in every module it finds on disk under
 `JSG/Proofs/`, `JSG/Lemmas/`, `JSG/Tests/`, `JSG/Harness/` and `JSG/Pilot/`, so a new
 proof, lemma, test, harness or pilot module is audited without anyone editing this file. It
-leaves out the Comparator fixtures in `JSG/Tests/Comparator/`, which contain `sorry` by
-design. It reaches the modules through four roots: `JSG.Solution`, which imports every
-proof file (and so the lemmas they use), `JSG.Tests`, which imports every test file,
-`JSG.Harness`, which imports every harness file, and `JSG.Pilot`, which imports every pilot
-file. It fails, and this file doesn't compile, if
+leaves out the Comparator fixtures in `JSG/Tests/Comparator/`, which can't be imported
+together: the challenge, the solution and the mutant each declare `double_eq`. It reaches
+the modules through four roots: `JSG.Solution`, which imports every proof file (and so the
+lemmas they use), `JSG.Tests`, which imports every test file, `JSG.Harness`, which imports
+every harness file, and `JSG.Pilot`, which imports every pilot file. It fails, and this file
+doesn't compile, if
 - a module on disk isn't imported through those roots;
 - a proof, lemma or test module declares no theorem;
 - it finds no proof module or no test module;
 - a theorem named after it wasn't among those it audited.
 
 A harness or pilot module holds the executable gate's code or data, so it may declare no
-theorem. Every theorem it does declare is audited like the rest.
+theorem. Every theorem and definition it declares is audited like the rest.
+
+The sweep's last line counts the theorems and definitions it audited. `scripts/check.sh`
+fails unless the output has a line for each of them, and for each `#print axioms` below.
 
 The by-name list from before the sweep stays, and the sweep must cover it; it can go
 once you're satisfied that it does.
 
 It imports the proofs (`JSG.Solution`) rather than `JSG`: each proof restates its
 theorem under the frozen name, so the proofs and `JSG.Statements` can't be imported
-together. The test modules import only `JSG.Defs`, so they can sit beside the proofs.
+together. No test module imports `JSG.Statements`, so the tests can sit beside the proofs.
 -/
 
 open Lean Elab Command
@@ -48,10 +52,11 @@ def auditModulesOnDisk (base : System.FilePath) (dir : String) (skip : Option St
   return files.filter (·.extension == some "lean") |>.map (auditModuleName base)
     |>.qsort Name.lt
 
-/-- Prints `#print axioms`, in the same format, for every theorem module `m` declares, and
-    returns their names. Fails if `m` isn't imported, or if it declares no theorem and
-    `requireTheorems` is set. -/
-def auditModule (m : Name) (requireTheorems : Bool := true) : CommandElabM (Array Name) := do
+/-- Prints `#print axioms`, in the same format, for every theorem and definition module `m`
+    declares, and returns the theorems' names and how many definitions it audited. Fails if
+    `m` isn't imported, or if it declares no theorem and `requireTheorems` is set. -/
+def auditModule (m : Name) (requireTheorems : Bool := true) :
+    CommandElabM (Array Name × Nat) := do
   let env ← getEnv
   let some idx := env.getModuleIdx? m
     | throwError "axiom audit: {m} is not imported"
@@ -60,18 +65,23 @@ def auditModule (m : Name) (requireTheorems : Bool := true) : CommandElabM (Arra
   let thms := data.constants.filterMap fun
     | .thmInfo t => if t.name.isInternal then none else some t.name
     | _ => none
+  let defs := data.constants.filterMap fun
+    | .defnInfo d => if d.name.isInternal then none else some d.name
+    | .opaqueInfo d => if d.name.isInternal then none else some d.name
+    | _ => none
   if thms.isEmpty && requireTheorems then
     throwError "axiom audit: {m} declares no theorems"
-  for n in thms do
+  for n in thms ++ defs do
     let axioms ← collectAxioms n
     if axioms.isEmpty then
       logInfo m!"'{n}' does not depend on any axioms"
     else
       logInfo m!"'{n}' depends on axioms: {axioms.qsort Name.lt |>.map MessageData.ofConstName |>.toList}"
-  return thms
+  return (thms, defs.size)
 
-/-- Audits every theorem in every proof, lemma, test, harness and pilot module on disk (see
-    the module docstring). Each name after it must be among the audited theorems. -/
+/-- Audits every theorem and definition in every proof, lemma, test, harness and pilot module
+    on disk (see the module docstring). Each name after it must be among the audited
+    theorems. -/
 elab "#audit_sweep" required:ident* : command => do
   let base := (System.FilePath.mk (← getFileName)).parent.getD "."
   let proofs ← auditModulesOnDisk base "Proofs"
@@ -96,19 +106,24 @@ elab "#audit_sweep" required:ident* : command => do
       go unaudited: {unreached.toList.map fun m => s!"{m} (import it from {root m})"}"
   let mut audited : NameSet := {}
   let mut count : Nat := 0
+  let mut defCount : Nat := 0
   for m in proofs ++ lemmas ++ tests do
-    for n in ← auditModule m do
+    let (thms, defs) ← auditModule m
+    for n in thms do
       audited := audited.insert n
       count := count + 1
+    defCount := defCount + defs
   for m in harness ++ pilot do
-    for n in ← auditModule m (requireTheorems := false) do
+    let (thms, defs) ← auditModule m (requireTheorems := false)
+    for n in thms do
       audited := audited.insert n
       count := count + 1
+    defCount := defCount + defs
   for r in required do
     unless audited.contains r.getId do
       throwError "axiom audit: {r.getId} wasn't among the audited theorems"
   let swept := proofs ++ lemmas ++ tests ++ harness ++ pilot
-  logInfo m!"axiom audit: {count} theorems in {swept.size} modules"
+  logInfo m!"axiom audit: {count} theorems and {defCount} definitions in {swept.size} modules"
 
 #print axioms JSG.Tests.smoke
 #print axioms JSG.combine_comm

@@ -13,12 +13,14 @@
   under their exact names; `lean/JSG/Solution.lean` imports every proof file, and Comparator
   checks each one against its frozen statement. Helper lemmas go in `lean/JSG/Lemmas/`, never
   in a proof file. `lean/JSG/Tests.lean` imports every test file. The axiom audit sweeps
-  Proofs/, Lemmas/ and Tests/ and fails on any file that these two roots don't reach.
+  Proofs/, Lemmas/, Tests/, Harness/ and Pilot/, and fails on any file that its four roots don't
+  reach.
 - `fixtures/` is read-only.
 
 ## Definition of done
 - `lake build` passes with no errors, and no warnings in files you touched.
-- No `sorry`, `admit`, `axiom`, or native evaluation (`native_decide`, `decide +native`).
+- No `sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`, `extern`, or native evaluation
+  (`native_decide`, `decide +native`).
 - `#print axioms` on each target shows only propext, Classical.choice, Quot.sound.
 - Every theorem has a named mutant, and `JSG/Tests/Mutants.lean` proves the mutant violates it.
   Prefer mutants taken from real defects in archive/, at the v1.1 tag, over invented ones.
