@@ -13,7 +13,8 @@
   under their exact names; `lean/JSG/Solution.lean` imports every proof file, and Comparator
   checks each one against its frozen statement. Helper lemmas go in `lean/JSG/Lemmas/`, never
   in a proof file. `lean/JSG/Tests.lean` imports every test file. The axiom audit sweeps
-  Proofs/, Lemmas/ and Tests/ and fails on any file that these two roots don't reach.
+  Proofs/, Lemmas/, Tests/, Harness/ and Pilot/, and fails on any file that its four roots don't
+  reach.
 - `fixtures/` is read-only.
 
 ## Definition of done

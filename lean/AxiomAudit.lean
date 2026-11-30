@@ -11,11 +11,12 @@ The script fails if anything audited here depends on an axiom other than `propex
 `#audit_sweep` audits every theorem and definition in every module it finds on disk under
 `JSG/Proofs/`, `JSG/Lemmas/`, `JSG/Tests/`, `JSG/Harness/` and `JSG/Pilot/`, so a new
 proof, lemma, test, harness or pilot module is audited without anyone editing this file. It
-leaves out the Comparator fixtures in `JSG/Tests/Comparator/`, which contain `sorry` by
-design. It reaches the modules through four roots: `JSG.Solution`, which imports every
-proof file (and so the lemmas they use), `JSG.Tests`, which imports every test file,
-`JSG.Harness`, which imports every harness file, and `JSG.Pilot`, which imports every pilot
-file. It fails, and this file doesn't compile, if
+leaves out the Comparator fixtures in `JSG/Tests/Comparator/`, which can't be imported
+together: the challenge, the solution and the mutant each declare `double_eq`. It reaches
+the modules through four roots: `JSG.Solution`, which imports every proof file (and so the
+lemmas they use), `JSG.Tests`, which imports every test file, `JSG.Harness`, which imports
+every harness file, and `JSG.Pilot`, which imports every pilot file. It fails, and this file
+doesn't compile, if
 - a module on disk isn't imported through those roots;
 - a proof, lemma or test module declares no theorem;
 - it finds no proof module or no test module;
@@ -32,7 +33,7 @@ once you're satisfied that it does.
 
 It imports the proofs (`JSG.Solution`) rather than `JSG`: each proof restates its
 theorem under the frozen name, so the proofs and `JSG.Statements` can't be imported
-together. The test modules import only `JSG.Defs`, so they can sit beside the proofs.
+together. No test module imports `JSG.Statements`, so the tests can sit beside the proofs.
 -/
 
 open Lean Elab Command

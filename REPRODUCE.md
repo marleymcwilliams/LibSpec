@@ -39,14 +39,14 @@ cd ..
 
 `lake exe cache get` downloads Mathlib's prebuilt files, so you don't compile Mathlib, which would take hours. `lake build` then builds every module: the definitions and statements, the proofs, the helper lemmas and the tests. It should end with "Build completed successfully".
 
-The only warnings are "declaration uses `sorry`", in `JSG/Statements.lean` and in the Comparator fixtures under `JSG/Tests/Comparator/`. Both hold statements without proofs, by design: the proofs are in `JSG/Proofs/`.
+The only warnings are "declaration uses `sorry`", in `JSG/Statements.lean`, which holds the statements without proofs, by design: the proofs are in `JSG/Proofs/`.
 
 ## 3. Run the checks
 
 From the repository root:
 
 ```bash
-bash scripts/check.sh
+bash scripts/check.sh                     # on Windows: PYTHON=python bash scripts/check.sh
 ```
 
 It runs nine steps and ends with `check.sh: passed`:
@@ -59,8 +59,8 @@ It runs nine steps and ends with `check.sh: passed`:
 | Statements unchanged | `Defs.lean`, `Statements.lean`, their imports, the toolchain, the Mathlib pin and the lakefile, against the latest `statements-v*` tag | `ok (statements-v6): …` on `main`. It compares against the newest tag, so at an older release's tag it fails, since a later version added statements that release doesn't have |
 | CODEOWNERS | `.github/CODEOWNERS` gives `@marleymcwilliams` every file the statements check covers, and itself, by the path or a directory above it (`scripts/codeowners_check.py`), and that check fails on CODEOWNERS files of its own when it should (`scripts/test-codeowners-check.sh`) | `ok: @marleymcwilliams owns all 6: …`, then an `ok` for each case |
 | No `archive/` | `archive/` isn't committed, staged or untracked, and `fixtures/sirusc/` is SirusSC's `specchain/algebra/` as at `v1.1`, committed and in the working tree (`scripts/archive-check.sh`), and that check fails on a throwaway repository when it should (`scripts/test-archive-check.sh`) | `ok: no archive/, and fixtures/sirusc/ is tree b6fa9d4…, with nothing uncommitted`, then an `ok` for each case |
-| The pilot's Python | the collectors' metamorphic tests, on a release in miniature with no network: a metric or a reordering changes no record, and a README the collector can't read stops it (`scripts/test_collect.py`). Then the reading lists' and the results collector's rules (`scripts/test_reading_list.py` and `scripts/test_shard_results.py`). On Windows, run it with `PYTHON=python` | an `ok` for each check, then `test_collect.py: passed`, `test_reading_list.py: passed` and `test_shard_results.py: passed` |
-| Links | every relative link in the Markdown, and every permanent link into this repository in any file, outside `archive/`: the file and heading each names, and for a permanent link, a full commit id or a pinned tag (`scripts/check-links.py`). Then that check fails on a throwaway repository when it should (`scripts/test-check-links.sh`). On Windows, run it with `PYTHON=python` | `… links checked, 0 broken`, then `… permanent links and 2 pinned tags checked, 0 broken`, then an `ok` for each case |
+| The pilot's Python | the collectors' metamorphic tests, on a release in miniature with no network: a metric or a reordering changes no record, and a README the collector can't read stops it (`scripts/test_collect.py`). Then the reading lists' and the results collector's rules (`scripts/test_reading_list.py` and `scripts/test_shard_results.py`) | an `ok` for each check, then `test_collect.py: passed`, `test_reading_list.py: passed` and `test_shard_results.py: passed` |
+| Links | every relative link in the Markdown, and every permanent link into this repository in any file, outside `archive/`: the file and heading each names, and for a permanent link, a full commit id or a pinned tag (`scripts/check-links.py`). Then that check fails on a throwaway repository when it should (`scripts/test-check-links.sh`) | `… links checked, 0 broken`, then `… permanent links and 2 pinned tags checked, 0 broken`, then an `ok` for each case |
 | Word budgets | the words in `CLAUDE.md`, in `guide/README.md`, and in `guide/` without `STATEMENTS_REVIEW.md`, as `wc -w` counts them in the C locale, each within its budget in `scripts/check.sh`. Then a budget of exactly `CLAUDE.md`'s words must pass it, and one word less must fail it | an `ok` line for each, with its count and its budget, then one for that test |
 
 To replay every module through Lean's kernel as well, as CI does:
