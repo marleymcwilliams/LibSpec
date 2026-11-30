@@ -20,7 +20,8 @@ stops: it exits non-zero, names the README and writes nothing. That's anything a
 heading, such as a confidence line or badge, a blank line, a byte-order mark or an HTML comment;
 anything else on the heading line, such as a badge, a link or a link to a PDF beside the README
 before the title's link, or a badge after it; and a section of its own between a withdrawal
-notice's heading and its links. collect.py's HEADING and readme_facts state the rule.
+notice's heading and its links. collect.py's HEADING and readme_facts state the rule. It stops
+the same way on a README that's missing, its folder holding just the PDF.
 One relation is narrower than that, since the whole relation fails (#130's "Decisions for me"):
 a manuscript's challenges, reordered, give the same Raw only up to their order. The grade reads
 them as a set (Raw.formal and Raw.axiomsOk, in Core.lean), though the report's words give their
@@ -142,8 +143,9 @@ RESULTS = {"trusted": True, "runs": [{"run": 1, "url": "https://example.org/runs
 def release(families=same, within=same, docs=same, notice=same, keys=same, readme=None,
             page=None, config=None, review="unchecked"):
     """The miniature's files by path. families, within, docs, notice and keys each order one kind
-    of list; readme and page edit each README and docs page; config adds fields to each
-    challenge's JSON; review is lean/formalization.yaml's status."""
+    of list; readme and page edit each README and docs page, and a README edited to None is
+    missing, with a PDF left in its folder; config adds fields to each challenge's JSON; review
+    is lean/formalization.yaml's status."""
     files = {}
     lines = ["# Contents", ""]
     for number, name, folders in families(FAMILIES):
@@ -176,7 +178,11 @@ def release(families=same, within=same, docs=same, notice=same, keys=same, readm
                     f"math/blob/{COMMIT}/preprints/{f}/paper.pdf)\n")
         else:
             text = f"# [{title}](paper.pdf)\n\nWe prove it.\n\n## Abstract\n\nIn full.\n"
-        files[f"preprints/{f}/README.md"] = readme(f, text) if readme else text
+        text = readme(f, text) if readme else text
+        if text is None:
+            files[f"preprints/{f}/paper.pdf"] = "%PDF-1.7\n"
+        else:
+            files[f"preprints/{f}/README.md"] = text
     return files
 
 
@@ -470,6 +476,9 @@ try:
     check("a review section of its own between a withdrawal notice's heading and its links makes "
           "collect.py stop, name the README and write nothing",
           lambda: stops(below_heading(SECTION), lambda f: NOTICES.get(f)))
+    check("any README that's missing, its folder holding just the PDF, makes collect.py stop, "
+          "name the README and write nothing, rather than call its manuscript not withdrawn",
+          lambda: stops(lambda text: None))
 
     # 2. Reordering the input.
     def nothing_changes(files=None, results=None, **how):
