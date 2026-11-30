@@ -3,3 +3,6 @@ lean/.lake/
 /libspec-build-*.log
 __pycache__/
 .claude/settings.local.json
+# The pilot's fetched files and downloaded logs (REPRODUCE.md, guide/README.md)
+/pilot-cache/
+/pilot-logs/

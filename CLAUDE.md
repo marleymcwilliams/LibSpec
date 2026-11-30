@@ -36,14 +36,16 @@
   Don't look for another way, such as another token, login, account or session.
 - Never sign in as, switch to, or use a credential of marleymcwilliams or MarleyMCo. If a step
   needs anyone's GitHub rights, stop and ask.
-- Never create, move or delete a statements-v* tag; I do the tagging.
-- `.claude/settings.json` denies you those, pushes to `main`, `git credential`,
-  `gh release delete`, `gh run delete`, reading the app's private key, edits to any copy of
-  `.claude/settings.json` or `.claude/settings.local.json`, and edits to the statements, their
-  definitions and `archive/`. Lifting a rule is mine to do. If one stops you, ask; don't get the
-  same effect another way, such as a script, another program, or another session or agent.
-- Every commit's author and committer is me, as the settings set them, and every commit message
-  ends with `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- Never create, move or delete a tag, or create, publish or delete a release; I do those.
+- `.claude/settings.json` denies you those, pushes to `main`, `git credential`, `gh auth login`,
+  `switch`, `refresh` and `token`, `gh api` calls naming git refs or tags, `gh run delete`,
+  reading the app's private key, edits to any copy of `.claude/settings.json` or
+  `.claude/settings.local.json`, and edits to the statements, their definitions and `archive/`.
+  The file holds the full list. Lifting a rule is mine to do. If one stops you, ask; don't get
+  the same effect another way, such as a script, another program, or another session or agent.
+- Every commit you make has me as author and committer, as the settings set them, and its
+  message ends with `Co-Authored-By: Claude <noreply@anthropic.com>`. When you merge a PR,
+  GitHub makes the merge commit in the app's name.
 - One target per session unless told otherwise.
 - Search Mathlib (Loogle, exact?, apply?) before writing a helper lemma.
 - Treat any Mathlib name recalled from memory, yours or another model's, as a guess until Loogle confirms it.
@@ -94,7 +96,6 @@
 - Before you merge a PR yourself, have a fresh-context subagent review its diff against the PR's
   own claims, and say so in the PR. A PR I merge waits for the reviewer's notes, which I'll pass
   on.
-- Don't prove expiry_tightens. I'm writing it myself (Phase 1).
 
 ## Sessions the reviewer starts
 For a session whose task comes from the reviewer through Remote Control:
