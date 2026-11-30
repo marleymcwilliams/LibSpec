@@ -83,7 +83,7 @@ bash scripts/build-comparator-tools.sh ~/comparator-tools
 PATH="$HOME/comparator-tools/bin:$PATH" bash scripts/comparator.sh
 ```
 
-It runs a self-test, in which a correct fixture must pass and a mutant must be rejected. Then it checks every proof, and lists the frozen theorems not yet proved. You should see "Your solution is okay!", and "none" under "Frozen theorems not yet proved", on `main`.
+It runs a self-test, in which a correct fixture must pass and a mutant must be rejected. Then it checks every proof, and fails if a frozen theorem has no proof, unless the script lists it as awaiting one. You should see "Your solution is okay!", and "none" under "Frozen theorems not yet proved", on `main`.
 
 **The full-strength run** is the gold-standard check that the Lean reference's ["Validating Proofs"](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) chapter describes. It adds three things to the everyday run:
 - **A second kernel:** nanoda checks the solution as well as Lean's own kernel.
