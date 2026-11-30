@@ -4,12 +4,20 @@
 # comparator is pinned to its v4.34.0 tag, whose manifest pins lean4export v4.34.0.
 # Both Lean tools are built with this repo's lean-toolchain: lean4export reads our
 # .olean files, which load only under the exact Lean version that wrote them.
-# Needs git, go and elan, and cargo for nanoda. Linux only (landrun uses Landlock).
+# landrun is built with the Go pinned below, which this script downloads and checks against
+# its SHA-256, and nanoda with the Rust pinned below. The pins are in this file so that the
+# tools' cache key, a hash of it, changes with them.
+# Needs git, curl and elan, and rustup for nanoda. Linux on x86-64 only (landrun uses Landlock,
+# and the Go download is for that platform).
 set -euo pipefail
 
 COMPARATOR_REV=d03acab154d269c06e60e4de7e4cc85deebff94b # tag v4.34.0, patched below
 LANDRUN_REV=811cfff51ceaf3d9843708aa6d22e9b84ccac8b4    # main, 2026-10-13
 NANODA_REV=d0a02cc5defadd683f62f9d078f41688314fa31f     # master, 2026-10-27 (0.4.30), patched below
+GO_VERSION=1.27.4                                       # landrun's go.mod asks for 1.24.0 or later
+# The SHA-256 of go$GO_VERSION.linux-amd64.tar.gz, as https://go.dev/dl/ lists it.
+GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+RUST_VERSION=1.100.1
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dest="${1:?usage: build-comparator-tools.sh <dest> [--with-nanoda]}"
@@ -43,6 +51,14 @@ cp "$root/lean/lean-toolchain" "$src/comparator/lean-toolchain"
 cp "$src/comparator/.lake/build/bin/comparator" "$dest/bin/"
 cp "$src/comparator/.lake/packages/lean4export/.lake/build/bin/lean4export" "$dest/bin/"
 
+# Go, at the pinned version, and only if its download has the SHA-256 above. With
+# GOTOOLCHAIN=local, go never fetches another version for landrun.
+curl -sSfL --retry 5 -o "$src/go.tar.gz" "https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz"
+echo "$GO_SHA256  $src/go.tar.gz" | sha256sum -c --quiet -
+tar -xzf "$src/go.tar.gz" -C "$src"
+export GOROOT="$src/go" GOTOOLCHAIN=local PATH="$src/go/bin:$PATH"
+go version
+
 git clone -q https://github.com/Zouuup/landrun "$src/landrun"
 git -C "$src/landrun" checkout -q "$LANDRUN_REV"
 (cd "$src/landrun" && go build -o "$dest/bin/landrun" ./cmd/landrun)
@@ -64,7 +80,8 @@ if [ "$with_nanoda" = "--with-nanoda" ]; then
 +pub(crate) const STACK_SIZE: usize = 1_073_741_824;
 PATCH
   git -C "$src/nanoda" diff
-  (cd "$src/nanoda" && cargo build --release --locked)
+  rustup toolchain install "$RUST_VERSION" --profile minimal
+  (cd "$src/nanoda" && cargo "+$RUST_VERSION" build --release --locked)
   cp "$src/nanoda/target/release/nanoda_bin" "$dest/bin/"
 elif [ -n "$with_nanoda" ]; then
   echo "unknown option: $with_nanoda" >&2
