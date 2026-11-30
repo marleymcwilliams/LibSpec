@@ -157,10 +157,21 @@ statements_check || fail=1
 
 # GitHub requires Marley's approval to merge a change to any path .github/CODEOWNERS lists, and
 # CLAUDE.md's self-merge rule points to the same file, so the statements' files and the file
-# itself must stay listed.
-step "CODEOWNERS gives Marley the statements' files and itself (scripts/codeowners_check.py), and that check has teeth"
+# itself must stay listed. So must every file in lean/, as CODEOWNERS gives its reason.
+step "CODEOWNERS gives Marley the statements' files, every file in lean/, and itself (scripts/codeowners_check.py), and that check has teeth"
 "${PYTHON:-python3}" "$root/scripts/codeowners_check.py" "$root/.github/CODEOWNERS" \
   "${covered[@]}" .github/CODEOWNERS || fail=1
+# lean/'s files as git sees them, as for guide/'s word budget below.
+lean_files=()
+while IFS= read -r -d '' f; do lean_files+=("$f"); done \
+  < <(git -C "$root" ls-files -z --cached --others --exclude-standard -- lean | LC_ALL=C sort -zu)
+if [ "${#lean_files[@]}" -gt 0 ]; then
+  "${PYTHON:-python3}" "$root/scripts/codeowners_check.py" "$root/.github/CODEOWNERS" \
+    "${lean_files[@]}" || fail=1
+else
+  echo "FAIL: git listed no files in lean/"
+  fail=1
+fi
 bash "$root/scripts/test-codeowners-check.sh" || fail=1
 
 step "No archive/, and SirusSC's files in fixtures/sirusc/ as at v1.1 (scripts/archive-check.sh), and that check has teeth"
