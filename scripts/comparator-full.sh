@@ -40,7 +40,8 @@ if [ -d "$lean_dir/.lake/build/lib/lean/JSG/Proofs" ]; then
   exit 1
 fi
 
-# targets <root module> <module prefix>: theorems declared in modules under the prefix.
+# targets <root module> <module prefix>: theorems declared in modules under the prefix. Each list
+# goes to a file first, as in scripts/comparator.sh, so that a failure stops the script.
 targets() { (cd "$lean_dir" && lake env lean --run ComparatorTargets.lean "$1" "$2"); }
 
 # write_config <file> <challenge> <solution> <theorem>...
@@ -90,13 +91,16 @@ in_wrapper bash "$root/scripts/sandbox-check.sh" "$lean_dir"
 
 step "The challenge's theorems (JSG.Statements, built outside the sandbox: it is trusted)"
 (cd "$lean_dir" && lake build JSG.Statements)
-mapfile -t frozen < <(targets JSG.Statements JSG.Statements)
+targets JSG.Statements JSG.Statements > "$work/frozen.txt"
+mapfile -t frozen < "$work/frozen.txt"
 echo "${#frozen[@]} frozen theorems"
 [ "${#frozen[@]}" -gt 0 ] || { echo "FAIL: no frozen theorems found"; exit 1; }
 
 step "Self-test: the correct solution must pass, with nanoda, inside the wrapper"
 (cd "$lean_dir" && lake build JSG.Tests.Comparator.Challenge)
-mapfile -t self < <(targets JSG.Tests.Comparator.Challenge JSG.Tests.Comparator.Challenge)
+targets JSG.Tests.Comparator.Challenge JSG.Tests.Comparator.Challenge > "$work/self.txt"
+mapfile -t self < "$work/self.txt"
+[ "${#self[@]}" -gt 0 ] || { echo "FAIL: the self-test challenge has no theorems"; exit 1; }
 write_config "$work/self.json" JSG.Tests.Comparator.Challenge JSG.Tests.Comparator.Solution "${self[@]}"
 wrapped "$work/self.json"
 
