@@ -55,7 +55,7 @@ The executable twins are the oracle. Any other implementation reads the same JSO
 
 **Negative controls.** Each mutant of a twinned definition has an executable variant, 17 in all (`JSG.Harness.Mutants`), which runs through the same test as any other implementation. Each has a theorem, proved by `decide +kernel`, that the exhaustive vectors of its operation catch it. So a surviving mutant fails the build: mutation testing of the test suite itself. The obligation and Loader mutants wait for their twins.
 
-**SirusSC is a control for the harness too.** Its `QPrime` never reads a width, and its `Q` absorbs ⊥ (STATEMENTS_REVIEW, v2). So it must disagree with the oracle on exactly the vectors those defects predict, or the harness is broken. `sirusModel` predicts them, and SirusSC's code disagrees on exactly those 516, out of the 3,556 vectors it answers. An answer file must list every vector once, with `null` where it has no code, and SirusSC's must answer every vector of the operations it has code for (`sirusAnswers`), so a file that answers nothing fails.
+**SirusSC is a control for the harness too.** Its `QPrime` never reads a width, and its `Q` absorbs ⊥ (STATEMENTS_REVIEW, v2). So it must disagree with the oracle on exactly the vectors those defects predict, or the harness is broken. `sirusModel` predicts them, and SirusSC's code disagrees on exactly those 516, out of the 3,556 vectors it answers. An answer file must list every vector once, each with an answer, `null` where it has no code, and must answer at least one, so a file that answers nothing fails. SirusSC's must also answer every vector of the operations it has code for (`sirusAnswers`).
 
 ## 3. The pilot: grading the openai/math release
 
