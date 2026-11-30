@@ -18,12 +18,16 @@ lemmas they use), `JSG.Tests`, which imports every test file, `JSG.Harness`, whi
 every harness file, and `JSG.Pilot`, which imports every pilot file. It fails, and this file
 doesn't compile, if
 - a module on disk isn't imported through those roots;
-- a proof, lemma or test module declares no theorem;
+- a module it sweeps declares an axiom, in whatever syntax;
+- a proof, lemma or test module declares no public theorem;
 - it finds no proof module or no test module;
 - a theorem named after it wasn't among those it audited.
 
 A harness or pilot module holds the executable gate's code or data, so it may declare no
 theorem. Every theorem and definition it declares is audited like the rest.
+
+Private theorems and definitions are audited too, including those Lean generates as private
+ones, such as a match's equations. Only declarations with internal names are left out.
 
 The sweep's last line counts the theorems and definitions it audited. `scripts/check.sh`
 fails unless the output has a line for each of them, and for each `#print axioms` below.
@@ -52,9 +56,23 @@ def auditModulesOnDisk (base : System.FilePath) (dir : String) (skip : Option St
   return files.filter (·.extension == some "lean") |>.map (auditModuleName base)
     |>.qsort Name.lt
 
+/-- Whether the audit covers a declaration: every one with a name of its own, `private` ones
+    included, but not the auxiliary ones Lean generates with internal names. A private name,
+    `_private.<module>.0.<name>`, is internal too, so it's read as `<name>`. -/
+def auditedName (n : Name) : Bool :=
+  !((privateToUserName? n).getD n).isInternal
+
+/-- The first axiom among a module's declarations, if any. A swept module may declare none,
+    so no syntax that `scripts/check.sh`'s token scan misses can hide one. -/
+def declaredAxiom? (cs : Array ConstantInfo) : Option Name :=
+  cs.findSome? fun
+    | .axiomInfo a => some a.name
+    | _ => none
+
 /-- Prints `#print axioms`, in the same format, for every theorem and definition module `m`
     declares, and returns the theorems' names and how many definitions it audited. Fails if
-    `m` isn't imported, or if it declares no theorem and `requireTheorems` is set. -/
+    `m` isn't imported, if it declares an axiom, or if it declares no public theorem and
+    `requireTheorems` is set. -/
 def auditModule (m : Name) (requireTheorems : Bool := true) :
     CommandElabM (Array Name × Nat) := do
   let env ← getEnv
@@ -62,14 +80,21 @@ def auditModule (m : Name) (requireTheorems : Bool := true) :
     | throwError "axiom audit: {m} is not imported"
   let some data := env.header.moduleData[idx]?
     | throwError "axiom audit: no module data for {m}"
+  if let some a := declaredAxiom? data.constants then
+    throwError "axiom audit: {m} declares the axiom {a}"
   let thms := data.constants.filterMap fun
-    | .thmInfo t => if t.name.isInternal then none else some t.name
+    | .thmInfo t => if auditedName t.name then some t.name else none
     | _ => none
   let defs := data.constants.filterMap fun
-    | .defnInfo d => if d.name.isInternal then none else some d.name
-    | .opaqueInfo d => if d.name.isInternal then none else some d.name
+    | .defnInfo d => if auditedName d.name then some d.name else none
+    | .opaqueInfo d => if auditedName d.name then some d.name else none
     | _ => none
-  if thms.isEmpty && requireTheorems then
+  -- It must still declare a public theorem: Lean generates private theorems too, such as a
+  -- match's equations, so those don't count here.
+  let hasPublic := data.constants.any fun
+    | .thmInfo t => !t.name.isInternal
+    | _ => false
+  if !hasPublic && requireTheorems then
     throwError "axiom audit: {m} declares no theorems"
   for n in thms ++ defs do
     let axioms ← collectAxioms n
@@ -124,6 +149,17 @@ elab "#audit_sweep" required:ident* : command => do
       throwError "axiom audit: {r.getId} wasn't among the audited theorems"
   let swept := proofs ++ lemmas ++ tests ++ harness ++ pilot
   logInfo m!"axiom audit: {count} theorems and {defCount} definitions in {swept.size} modules"
+
+-- The two filters' own tests, since no swept module declares anything private, or an axiom,
+-- today. A private name is internal, so the audit used to skip it.
+run_cmd do
+  let n := mkPrivateName (← getEnv) `probe
+  unless n.isInternal && auditedName n && !auditedName (n ++ `_proof_1) do
+    throwError "axiom audit: the filter skips a private name, or audits an auxiliary one"
+  let some ax := (← getEnv).find? `propext | throwError "axiom audit: no propext"
+  let some thm := (← getEnv).find? `trivial | throwError "axiom audit: no trivial"
+  unless declaredAxiom? #[thm, ax] == some `propext && declaredAxiom? #[thm] == none do
+    throwError "axiom audit: the axiom check misses an axiom, or flags a theorem"
 
 #print axioms JSG.Tests.smoke
 #print axioms JSG.combine_comm
