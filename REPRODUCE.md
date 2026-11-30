@@ -16,7 +16,7 @@ This takes a fresh machine through building everything, running the checks, and 
 
   So close other Lean tabs before you build.
 - **For the differential tests:** Python 3.
-- **For Comparator only:** Linux, with Go, Python 3 and, for the full-strength run, Rust and a systemd user manager. On Windows, use WSL or the GitHub Actions workflow below.
+- **For Comparator only:** Linux on x86-64, with Python 3 and, for the full-strength run, rustup and a systemd user manager. The tools' build script fetches the Go and Rust it pins. On Windows, use WSL or the GitHub Actions workflow below.
 - **For the pilot's logs and reruns:** the [GitHub CLI](https://cli.github.com/), `gh`, logged in, and Python 3.
 
 ## 1. Clone
