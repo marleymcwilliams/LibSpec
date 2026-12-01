@@ -85,7 +85,7 @@ jobs:
 
       - name: Restore the Lean toolchain (restore only)
         id: elan-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.elan
           key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'scripts/install-elan.sh') }}
@@ -109,7 +109,7 @@ jobs:
           python3 scripts/pilot_tree.py pack "$RUNNER_TEMP/release" \
             "$RUNNER_TEMP/out/release-tree.tar"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-tree
           path: ${{ runner.temp }}/out/release-tree.tar
@@ -129,7 +129,7 @@ jobs:
 
       - name: Restore the Lean toolchain (restore only)
         id: elan-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.elan
           key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'scripts/install-elan.sh') }}
@@ -143,7 +143,7 @@ jobs:
 
       - name: Restore Comparator tools, with nanoda (restore only)
         id: tools
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/comparator-full-tools
           key: comparator-full-tools-${{ runner.os }}-${{ hashFiles('scripts/build-comparator-tools.sh', 'lean/lean-toolchain') }}
@@ -212,7 +212,7 @@ jobs:
 
       - name: Restore the Lean toolchain (restore only)
         id: elan-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.elan
           key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'scripts/install-elan.sh') }}
@@ -226,7 +226,7 @@ jobs:
 
       - name: Restore Comparator tools, with nanoda (restore only)
         id: tools
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/comparator-full-tools
           key: comparator-full-tools-${{ runner.os }}-${{ hashFiles('scripts/build-comparator-tools.sh', 'lean/lean-toolchain') }}
@@ -251,7 +251,7 @@ jobs:
         run: python3 scripts/pilot_deps.py "$RUNNER_TEMP/release/lean" lean "$RUNNER_TEMP/frozen.txt"
 
       - name: The untrusted job's tree
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-tree
           path: ${{ runner.temp }}/untrusted
@@ -305,7 +305,7 @@ jobs:
 
       - name: Keep the results and logs
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-${{ matrix.shard }}
           path: ${{ runner.temp }}/results
