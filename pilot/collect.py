@@ -13,9 +13,10 @@ the output names the source, the commit and the license.
 Each record holds only facts. The pilot's Lean module turns them into grades
 (lean/JSG/Pilot/Core.lean), so nothing the verdict depends on is computed here.
 
-It stops on a README it can't be sure it has read, rather than misread it: one whose first line
-isn't its heading alone, and a withdrawal notice that links another preprint after its first
-section (readme_facts). It exits non-zero, names the README and writes nothing.
+It stops on a README it can't be sure it has read, rather than misread it: one that's missing,
+one whose first line isn't its heading alone, and a withdrawal notice that links another
+preprint after its first section (readme_facts). It exits non-zero, names the README and writes
+nothing.
 
 - --all: every manuscript CONTENTS.md lists, and every preprints/ folder whose README carries
   a withdrawal notice. Any other folder is an earlier version of a listed manuscript; it is
@@ -202,8 +203,9 @@ def main():
     def readme(f):
         if f not in readmes:
             text = fetch(f"preprints/{f}/README.md")
-            readmes[f] = readme_facts(text, f) if text is not None else {
-                "title": None, "withdrawnOn": None, "noticeLinks": []}
+            if text is None:
+                unreadable(f, "it's missing, so it can't tell whether the manuscript is withdrawn")
+            readmes[f] = readme_facts(text, f)
         return readmes[f]
 
     earlier = []

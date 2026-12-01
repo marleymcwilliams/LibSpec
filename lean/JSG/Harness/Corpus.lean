@@ -291,10 +291,11 @@ def entries (j : Json) : Except String (Array Json) :=
 /-- The `diff` command: recomputes the oracle's answer to every vector in the corpus,
     compares each answer the other file gives (`null` means unsupported, and is skipped), and
     lists the vectors where they differ. The other file must list every vector of the corpus
-    once, so that a file that answers nothing can't pass. Without a model, the flag says
-    whether there were no differences. A model comes with the vectors it has code for, and
-    each of those must be answered. The result then also lists the answered vectors where the
-    model differs from the oracle, and the flag says whether the two lists are the same. -/
+    once, each with an `answer`, and must answer at least one, so that a file that answers
+    nothing can't pass. Without a model, the flag says whether there were no differences. A
+    model comes with the vectors it has code for, and each of those must be answered. The
+    result then also lists the answered vectors where the model differs from the oracle, and
+    the flag says whether the two lists are the same. -/
 def diffJson (corpusJ answersJ : Json) (model : Option (Impl × (Vec → Bool)) := none) :
     Except String (Json × Bool) := do
   let vecs ← (← entries corpusJ).mapM fun e => do
@@ -310,7 +311,8 @@ def diffJson (corpusJ answersJ : Json) (model : Option (Impl × (Vec → Bool)) 
       | throw s!"no vector {id} in the corpus"
     listed := listed.push id
     match e.getObjVal? "answer" with
-    | .ok .null | .error _ =>
+    | .error _ => throw s!"vector {id} has no \"answer\" key; give null where there's no code"
+    | .ok .null =>
       if let some (_, covers) := model then
         if covers v then throw s!"vector {id} has no answer, but the model has code for it"
       skipped := skipped + 1
@@ -321,6 +323,7 @@ def diffJson (corpusJ answersJ : Json) (model : Option (Impl × (Vec → Bool)) 
         if disagrees m v then expected := expected.push id
   unless listed.qsort (· < ·) == (vecs.map (·.1)).qsort (· < ·) do
     throw "the answers must list every vector of the corpus, each once"
+  if compared = 0 then throw "every answer is null, so nothing was compared"
   let base := [("vectors", toJson vecs.size), ("compared", toJson compared),
     ("skipped", toJson skipped), ("disagreementCount", toJson differ.size),
     ("disagreements", Json.arr (differ.map fun i => toJson i))]

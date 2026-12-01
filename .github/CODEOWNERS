@@ -1,8 +1,9 @@
 # The paths only Marley merges. GitHub requires a code owner's approval to merge a pull request
 # that touches any of them: the ruleset "main: code owners approve protected paths". This is the
 # one list, and CLAUDE.md's self-merge rule points here. GitHub reads the file from the branch a
-# pull request merges into. scripts/check.sh fails unless the statements' files and this file
-# stay listed. Each comment gives the reason, in CLAUDE.md's words where it gives one.
+# pull request merges into. scripts/check.sh fails unless the statements' files, every file in
+# lean/ and this file stay listed. Each comment gives the reason, in CLAUDE.md's words where it
+# gives one.
 
 # The statements, and every other file the statements check covers (scripts/check.sh). "The
 # human owns lean/JSG/Statements.lean and lean/JSG/Defs.lean, the definitions it uses."

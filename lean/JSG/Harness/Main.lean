@@ -21,7 +21,8 @@ def usage : String :=
   "  report FILE           the verdict and report on one grade under one policy\n" ++
   "  corpus                every test vector, with the oracle's answer\n" ++
   "  diff CORPUS ANSWERS   where ANSWERS differs from the oracle; exit 1 if anywhere.\n" ++
-  "                        ANSWERS must list every vector, with null where it has no code\n" ++
+  "                        ANSWERS must list every vector, with null where it has no code,\n" ++
+  "                        and answer at least one\n" ++
   "    --expect sirus      exit 1 unless it differs exactly where SirusSC's model does,\n" ++
   "                        and answers every vector SirusSC has code for"
 

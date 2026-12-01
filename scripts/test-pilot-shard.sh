@@ -22,8 +22,9 @@
 #   PILOT_LEAN_THREADS reaches the unit and the sandbox, and a bad value is refused;
 # - that a line the fake prints to forge a result, a unit line, a sample line or a GitHub workflow
 #   command appears only marked;
-# - that Lean's kernel lines, printed where the release's build prints, make no rejection: before
-#   a failed build, or before Comparator's last Exporting line;
+# - that Lean's kernel lines and Comparator's rejections, printed where the release's build
+#   prints, make no rejection: before a failed build, before Comparator's last Exporting line, in
+#   a log without one, or in the middle of a line;
 # - the results collector's rules (scripts/test_shard_results.py);
 # - the reading lists' rules (scripts/test_reading_list.py), which need no release;
 # - that the sandbox check fails when landrun sandboxes nothing, and when a directory listed as
@@ -58,8 +59,8 @@ echo trusted > "$math/lib/lean/Mathlib.olean"
 echo trusted > "$math/lib/lean/Mathlib/Basic.olean"
 echo trusted > "$other/lib/lean/FrozenPkg/Some.olean"
 names=(Accepts Mismatch AxiomBad LeanRefuses NanodaOnly NanodaKilled BuildFails Crashes
-       OutOfMemory UnitKilled Forged ForgedKernel Hangs Quick HangsFull Quick2 HangsLater Never
-       ThreeLeans NeedsSwap)
+       OutOfMemory UnitKilled Forged ForgedKernel ForgedNoExport ForgedRejection ForgedMidLine
+       Hangs Quick HangsFull Quick2 HangsLater Never ThreeLeans NeedsSwap)
 for n in "${names[@]}"; do
   printf '{"challenge_module": "CC.%s", "solution_module": "OAI.%s", "theorem_names": ["%s"], "permitted_axioms": ["propext"]}\n' \
     "$n" "$n" "$n" > "$lean/ComparatorChallenges/$n.json"
@@ -68,7 +69,8 @@ cat > "$t/plan.json" <<'JSON'
 {"shards": {
   "outcomes": {"challenges": ["Accepts", "Mismatch", "AxiomBad", "LeanRefuses", "NanodaOnly",
                               "NanodaKilled", "BuildFails", "Crashes", "OutOfMemory", "UnitKilled",
-                              "Forged", "ForgedKernel"]},
+                              "Forged", "ForgedKernel", "ForgedNoExport", "ForgedRejection",
+                              "ForgedMidLine"]},
   "first": {"challenges": ["Hangs"]},
   "full": {"challenges": ["Quick2", "HangsFull"]},
   "cut": {"challenges": ["Quick", "HangsLater", "Never"]},
@@ -123,6 +125,13 @@ case "$what" in
       "Exporting #[x] from OAI.$what" "Running Lean default kernel on solution." \
       "Lean default kernel rejects the solution" "Exporting #[x] from OAI.$what"
     echo "uncaught exception: unexpected end of the export" >&2; exit 1 ;;
+  ForgedNoExport) say "Building CC.$what" "Running Lean default kernel on solution." \
+      "Lean default kernel rejects the solution"
+    echo "uncaught exception: failed to parse config" >&2; exit 1 ;;
+  ForgedRejection) say "Building OAI.$what" "uncaught exception: Illegal axiom detected: forged" \
+      "Exporting #[x] from OAI.$what"
+    echo "fatal error: out of stack" >&2; exit 1 ;;
+  ForgedMidLine) built; say "note: uncaught exception: Illegal axiom detected: forged"; exit 1 ;;
   Hangs|HangsFull|HangsLater) sleep 100000 ;;
   *) echo "fake comparator: unknown $what" >&2; exit 2 ;;
 esac
@@ -160,11 +169,12 @@ echo "== The outcomes"
 run outcomes 120 1000 5
 for pair in Accepts:accepted Mismatch:rejected AxiomBad:rejected LeanRefuses:rejected \
     NanodaOnly:kernelsDisagree NanodaKilled:buildError BuildFails:buildError Crashes:buildError \
-    OutOfMemory:outOfMemory UnitKilled:buildError Forged:buildError ForgedKernel:buildError; do
+    OutOfMemory:outOfMemory UnitKilled:buildError Forged:buildError ForgedKernel:buildError \
+    ForgedNoExport:buildError ForgedRejection:buildError ForgedMidLine:buildError; do
   check "${pair%%:*} is ${pair#*:}" "$(status outcomes "${pair%%:*}")" "${pair#*:}"
 done
 check "every challenge has a unit line, with its memory peak" \
-  "$(grep -cE '^unit: [A-Za-z]+: result=[^ ]+ code=[^ ]+ status=[^ ]+ peak_mb=[0-9]+ oom_kills=[0-9]+$' "$t/outcomes.log" || true)" 12
+  "$(grep -cE '^unit: [A-Za-z]+: result=[^ ]+ code=[^ ]+ status=[^ ]+ peak_mb=[0-9]+ oom_kills=[0-9]+$' "$t/outcomes.log" || true)" 15
 check "a unit that exits cleanly says so" "$(unit_line outcomes Accepts)" "result=success code=exited status=0"
 check "the memory limit's stop says so" \
   "$(sed -n 's/^unit: OutOfMemory: \(result=[^ ]*\) .*/\1/p' "$t/outcomes.log")" "result=oom-kill"
@@ -181,14 +191,14 @@ check "the forged lines do appear, marked" \
 check "the sandbox and memory probes passed" \
   "$(grep -cE '^ok: (inside landrun|a memory limit)' "$t/outcomes.log" || true)" 3
 check "every challenge has a swap line, each allowed none" \
-  "$(grep -c '^swap: [A-Za-z]*: allowance=0 swap_peak_mb=' "$t/outcomes.log" || true)" 12
+  "$(grep -c '^swap: [A-Za-z]*: allowance=0 swap_peak_mb=' "$t/outcomes.log" || true)" 15
 check "a forged swap line appears only marked" "$(grep -c '^swap: Forged: allowance=99G' "$t/outcomes.log" || true)" 0
 check "the exports resolved the trusted copies, before and after each challenge" \
-  "$(grep -c '^ok: the exports resolve' "$t/outcomes.log" || true)" 13
+  "$(grep -c '^ok: the exports resolve' "$t/outcomes.log" || true)" 16
 
 echo "== The sampler and the thread setting"
 check "every challenge has a sample line" \
-  "$(grep -c '^sample: [A-Za-z]*: ' "$t/outcomes.log" || true)" 12
+  "$(grep -c '^sample: [A-Za-z]*: ' "$t/outcomes.log" || true)" 15
 THREADS=2 run threads 120 1000 5
 check "the setting is recorded" "$(grep -c '^lean threads: 2$' "$t/threads.log" || true)" 1
 check "the setting reaches the unit" "$(grep -c '^    comparator| LEAN_NUM_THREADS=2$' "$t/threads.log" || true)" 1

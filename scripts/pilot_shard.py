@@ -20,7 +20,9 @@ a job of its own. A result is one of:
 - rejected: Comparator exited 1 on one of its own rejections, a mismatched statement or
   constant, a disallowed axiom, or the refusal of Lean's kernel. The release's builds print
   into Comparator's log, so a failed build or export is a buildError whatever lines come
-  before it, and Lean's kernel lines count only after Comparator's last "Exporting" line;
+  before it. Comparator's own rejection must be the log's last exception, at the start of a
+  line. It and Lean's kernel lines count only after Comparator's last "Exporting" line, so
+  never in a log without one;
 - kernelsDisagree: nanoda failed while Lean's kernel accepted, and nanoda wasn't killed by
   SIGKILL. It stays unknown, and is flagged;
 - outOfMemory: the memory limit stopped it. systemd's result for its unit is oom-kill, or the
@@ -274,10 +276,11 @@ def sample_line(path):
 def lean_kernel_line(text):
     """Where the log's last line from Lean's kernel run starts, or -1. Comparator's sandboxed
     builds print into the same log, so the release can print any line there. A kernel line
-    counts only after Comparator's last "Exporting" line: Comparator exports the solution after
-    building it, and runs Lean's kernel after that."""
+    counts only after Comparator's last "Exporting" line, so never in a log without one:
+    Comparator exports the solution after building it, and runs Lean's kernel after that."""
+    e = text.rfind("\n" + EXPORTING)
     j = text.rfind("\n" + LEAN_KERNEL)
-    return j if j > text.rfind("\n" + EXPORTING) else -1
+    return j if 0 <= e < j else -1
 
 
 def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
@@ -312,7 +315,9 @@ def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
     # First, so that no line the release's build printed can turn a failed build into a rejection.
     if message.startswith("Child exited with"):
         return "buildError", "a sandboxed build or export failed"
-    if message.startswith(REJECTIONS):
+    # Comparator compares only after its exports, and its exception starts a line.
+    e = text.rfind("\n" + EXPORTING)
+    if 0 <= e < i and text[i - 1] == "\n" and message.startswith(REJECTIONS):
         return "rejected", "one of Comparator's own rejections: a mismatch or an axiom"
     j = lean_kernel_line(text)
     if j >= 0 and any(r in text[j:] for r in LEAN_REFUSALS):
