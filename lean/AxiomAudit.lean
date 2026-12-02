@@ -203,12 +203,12 @@ elab "#audit_sweep" required:ident* : command => do
     for a in ← collectAxioms n do
       unless restAxioms.contains a do
         restAxioms := restAxioms.push a
-  let restAxioms := restAxioms.qsort Name.lt
-  unless (beyondThree restAxioms).isEmpty do
+  let restSorted := restAxioms.qsort Name.lt
+  unless (beyondThree restSorted).isEmpty do
     throwError m!"axiom audit: declarations without a line of their own depend on \
-      {(beyondThree restAxioms).toList}"
+      {(beyondThree restSorted).toList}"
   logInfo m!"axiom audit: {rest.size} more declarations, internal names included, depend on \
-    these axioms together: {restAxioms.map MessageData.ofConstName |>.toList}"
+    these axioms together: {restSorted.map MessageData.ofConstName |>.toList}"
   logInfo m!"axiom audit: none of the {count + defCount + rest.size} declarations is unsafe or \
     partial, has @[implemented_by] or @[extern], or runs on import"
   for r in required do
@@ -245,26 +245,28 @@ run_cmd do
   unless (auditSplit #[probe]).1.isEmpty && (auditSplit #[probe]).2.map (·.name) == #[underscore] do
     throwError "axiom audit: {underscore} isn't audited in the one pass for the rest"
   -- The axiom checks: a declared axiom is found, and an axiom of Lean's own other than the three
-  -- is caught, while the three pass.
+  -- is caught, while the three pass. Lean.ofReduceBool brings Lean.trustCompiler with it.
   let some ax := env.find? ``propext | throwError "axiom audit: no propext"
   let some thm := env.find? ``trivial | throwError "axiom audit: no trivial"
   unless declaredAxiom? #[thm, ax] == some ``propext && declaredAxiom? #[thm] == none do
     throwError "axiom audit: the axiom check misses an axiom, or flags a theorem"
-  unless beyondThree (← collectAxioms ``Lean.ofReduceBool) == #[``Lean.ofReduceBool] &&
+  unless (beyondThree (← collectAxioms ``Lean.ofReduceBool)).contains ``Lean.ofReduceBool &&
       (beyondThree (← collectAxioms ``Classical.em)).isEmpty do
     throwError "axiom audit: the axiom check misses Lean.ofReduceBool, or flags one of the three"
   -- The compiled-code check, on the probes above and on Lean's own declarations, which are
-  -- imported, as the swept modules' are.
+  -- imported, as the swept modules' are. Lean's own files use the module system, which keeps a
+  -- plain `initialize` out of what an importer sees, so the imported [init] case here is a
+  -- builtin one; the swept modules don't use the module system, so an importer sees all of theirs.
   let why (n : Name) : CommandElabM (Option String) := do
     let some c := (← getEnv).find? n | throwError "axiom audit: no {n}"
     return compiledAway? (← getEnv) c
   for n in [``auditProbeUnsafe, (``auditProbePartial).str "_unsafe_rec", ``auditProbeImplemented,
       ``auditProbeExtern, ``auditProbeInit, ``Array.foldlMUnsafe, ``Array.foldlM, ``Nat.add,
-      ``Lean.Meta.coeExt, ``Lean.Compiler.implementedByAttr] do
+      ``Lean.Compiler.implementedByAttr] do
     if (← why n).isNone then
       throwError "axiom audit: the compiled-code check misses {n}"
-  for n in [``auditProbePlain, ``auditProbeTheorem, (``auditProbeRec).str "_unsafe_rec",
-      ``trivial] do
+  for n in [``auditProbePlain, ``auditProbeTheorem, ``auditProbeRec,
+      (``auditProbeRec).str "_unsafe_rec", ``trivial] do
     if let some w := (← why n) then
       throwError "axiom audit: the compiled-code check flags {n}, which {w}"
 
