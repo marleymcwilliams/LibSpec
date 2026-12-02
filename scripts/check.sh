@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build, forbidden-token scan, axiom audit, statements-unchanged check, CODEOWNERS check, archive
-# check, the pilot's Python tests, links, and word budgets.
+# check, the pilot's Python tests and its Lean data, links, and word budgets.
 # Runs locally (Git Bash on Windows) and in CI. Exits non-zero on any failure.
 set -euo pipefail
 
@@ -185,6 +185,24 @@ step "The pilot's Python: the collectors' metamorphic tests (scripts/test_collec
 for t in test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
   "${PYTHON:-python3}" -B "$root/scripts/$t" || fail=1
 done
+
+# The pilot's Lean data is generated, so a hand edit, or data changed without it, fails here.
+# Reading the release again needs the network, so REPRODUCE.md leaves that to a person.
+step "The pilot's Lean data is what pilot/to_lean.py writes from pilot/data/"
+regen="$(mktemp -d)"
+for spec in "Catalogue catalogue.json comparator-results.json" \
+    "Sample sample.json comparator-measurements.json"; do
+  read -r name data results <<< "$spec"
+  if (cd "$root" && "${PYTHON:-python3}" -B pilot/to_lean.py "pilot/data/$data" \
+        --comparator "pilot/data/$results" --name "$name") > "$regen/$name.lean" &&
+      cmp -s "$regen/$name.lean" "$lean_dir/JSG/Pilot/$name.lean"; then
+    echo "ok: lean/JSG/Pilot/$name.lean"
+  else
+    echo "FAIL: lean/JSG/Pilot/$name.lean isn't what pilot/to_lean.py writes from pilot/data/$data"
+    fail=1
+  fi
+done
+rm -rf "$regen"
 
 step "Links, relative ones in the Markdown and permanent ones in every file, outside archive/ (scripts/check-links.py), and that check has teeth"
 "${PYTHON:-python3}" "$root/scripts/check-links.py" "$root" || fail=1

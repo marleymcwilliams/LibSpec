@@ -149,7 +149,7 @@ bash scripts/pilot-reports.sh "$(mktemp -d)"
 
 You should see `ok: pilot/reports/first-sample.md is what Gate.lean prints`, and the same for `catalogue.md`. Step 2's `lake build` has already proved every verdict by the kernel, in `JSG.Pilot.CatalogueCalibration`. CI runs this script on Linux; it hasn't been tried on Windows.
 
-**Check the Lean data against the recorded facts.** CI doesn't do this one. These commands read the release only as data, at the pin, and should leave `git diff` empty. If they don't, `git restore` both files before going on:
+**Check the Lean data against the recorded facts.** CI checks the second command, that `pilot/to_lean.py` writes the committed Lean data from `pilot/data/` (`scripts/check.sh`). The first reads the release again, which needs the network, so CI doesn't run it. These commands read the release only as data, at the pin, and should leave `git diff` empty. If they don't, `git restore` both files before going on:
 
 ```bash
 python3 pilot/collect.py --all --cache pilot-cache --comparator pilot/data/comparator-results.json > pilot/data/catalogue.json

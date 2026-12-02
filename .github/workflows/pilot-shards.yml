@@ -68,6 +68,9 @@ on:
       - scripts/install-elan.sh
       - pilot/shard_results.py
       - pilot/data/shard-plan.json
+      - lean/lean-toolchain
+      - lean/lake-manifest.json
+      - lean/lakefile.toml
 
 permissions:
   contents: read
