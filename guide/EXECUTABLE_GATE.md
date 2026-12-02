@@ -33,7 +33,7 @@ So `statements-v4` adds an executable twin for each definition in the first five
 | | What |
 | --- | --- |
 | **Proved,** and frozen in `statements-v4` | each twin agrees with its frozen definition; through that, every v1–v3 theorem about the twinned definitions holds of what the harness computes |
-| **Proved,** in the pilot's module | masking never adds doubt, and combining with a dependency never lowers a manuscript's doubt. So no dependency can rescue a manuscript that its own record rejects (§3) |
+| **Proved,** in the pilot's module | masking never adds doubt, and combining with a dependency never lowers a manuscript's doubt. So no dependency can rescue a manuscript that its own record rejects (§3). A report names exactly the axes above their thresholds |
 | **Proved,** in test files | the pilot's must-pass and must-fail verdicts, for its fixed records, by `decide`: checked by the kernel, with no native evaluation. A scratch check with seven floor axes found that plain `decide` handles comparisons and max in `WithTop ℚ≥0`, which is all the pilot needs at θ = 0. It stops at subtraction and addition, because Lean marks rational arithmetic irreducible and `decide` respects that. `decide +kernel` hands the whole evaluation to the kernel, which decides widths, residuals and budgets too, with only the three axioms. It is kernel evaluation, not native |
 | **Tested** | JSON parsing and printing (round-trip and golden-file tests); the collectors, which supply only raw records and dependency edges (§3); the real primitives; other implementations (§2) |
 | **CI layer** | Comparator's runs on formalizations (§4) |
