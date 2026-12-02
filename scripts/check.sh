@@ -1,17 +1,24 @@
 #!/usr/bin/env bash
-# Build, forbidden-token scan, axiom audit, statements-unchanged check, CODEOWNERS check, archive
-# check, the pilot's Python tests and its Lean data, links, and word budgets.
+# The repository's checks. Every check that needs no build runs first: the forbidden-token scan,
+# the axiom audit's own check, the statements-unchanged check, the CODEOWNERS check, the archive
+# check, the pilot's Python tests and its Lean data, links, and word budgets. Then the build, and
+# the axiom audit. With --before-build it runs only the first group, so that CI runs them before
+# Lake builds anything: a build can run code that changes what the later steps run.
 # Runs locally (Git Bash on Windows) and in CI. Exits non-zero on any failure.
 set -euo pipefail
+
+before_build=0
+case "$*" in
+  "") ;;
+  --before-build) before_build=1 ;;
+  *) echo "usage: bash scripts/check.sh [--before-build]" >&2; exit 2 ;;
+esac
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 lean_dir="$root/lean"
 fail=0
 
 step() { printf '\n== %s\n' "$1"; }
-
-step "Build"
-(cd "$lean_dir" && lake build)
 
 step "Forbidden tokens in Proofs, Lemmas, Tests, Harness and Pilot, and Gate.lean, and that check has teeth"
 dirs=()
@@ -75,16 +82,7 @@ audit_ok() {
   echo "ok: $n declarations, each depending on no axiom beyond propext, Classical.choice and Quot.sound"
 }
 
-step "Axiom audit (lean/AxiomAudit.lean), and that check has teeth"
-by_name="$(grep -c '^#print axioms ' "$lean_dir/AxiomAudit.lean" || true)"
-if out="$(cd "$lean_dir" && lake env lean AxiomAudit.lean 2>&1)"; then
-  printf '%s\n' "$out"
-  audit_ok "$out" "$by_name" || fail=1
-else
-  printf '%s\n' "$out"
-  echo "FAIL: AxiomAudit.lean did not compile"
-  fail=1
-fi
+step "The axiom audit's check of its output (audit_ok) has teeth; the audit runs after the build"
 sample="'JSG.a' depends on axioms: [propext]
 'JSG.b' does not depend on any axioms
 axiom audit: 1 theorems and 0 definitions in 1 modules"
@@ -253,6 +251,26 @@ if budget "$n" CLAUDE.md "$root/CLAUDE.md" > /dev/null &&
   echo "ok: a budget of CLAUDE.md's $n words passes it, and one of $((n - 1)) fails it"
 else
   echo "FAIL: a word budget doesn't pass at its limit, or doesn't fail one word below it"
+  fail=1
+fi
+
+if [ "$before_build" -eq 1 ]; then
+  echo
+  if [ "$fail" -ne 0 ]; then echo "check.sh --before-build: FAILED"; else echo "check.sh --before-build: passed"; fi
+  exit "$fail"
+fi
+
+step "Build"
+(cd "$lean_dir" && lake build)
+
+step "Axiom audit (lean/AxiomAudit.lean)"
+by_name="$(grep -c '^#print axioms ' "$lean_dir/AxiomAudit.lean" || true)"
+if out="$(cd "$lean_dir" && lake env lean AxiomAudit.lean 2>&1)"; then
+  printf '%s\n' "$out"
+  audit_ok "$out" "$by_name" || fail=1
+else
+  printf '%s\n' "$out"
+  echo "FAIL: AxiomAudit.lean did not compile"
   fail=1
 fi
 

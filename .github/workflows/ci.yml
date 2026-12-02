@@ -23,6 +23,11 @@ jobs:
           # public, so check.sh can still ask origin for its tags.
           persist-credentials: false
 
+      # Every check that needs no build, before Lake reads the lakefile or builds anything: a
+      # build can run code that changes the scripts and tools the later steps run.
+      - name: The checks that need no build (scripts/check.sh --before-build)
+        run: bash scripts/check.sh --before-build
+
       # A single TLS error at releases.lean-lang.org, with no retry, turned #14 and #17 red.
       # So the toolchain comes from the cache, or on a miss is installed here, retrying
       # network errors.
