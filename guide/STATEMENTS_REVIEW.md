@@ -1,6 +1,6 @@
 # Statements review: mutants and witnesses
 
-Review support before `statements-v1` is tagged. Nothing here changes a statement. Updated for the Q2, Q3 and Q4 restatements of `bridge`, the must-fail gate and the verdict. For each of the 16 theorems in `lean/JSG/Statements.lean`, it shows the Prop its mutant refutes in `lean/JSG/Tests/Mutants.lean`, next to the statement. The [statements-v2](#statements-v2), [statements-v3](#statements-v3), [statements-v4](#statements-v4), [statements-v5](#statements-v5) and [statements-v6](#statements-v6) sections at the end do the same for the seven, three, eight, four and one theorems those versions add. The section after them, [Gamers and the kill matrix](#gamers-and-the-kill-matrix-the-ordinal-core), tests the other direction for the ordinal core's ten theorems: definitions that satisfy them yet do what the corpus forbids, and which one-change mutants they kill. The last section, [Independent readings](#independent-readings-the-ordinal-core), reads the same ten statements twice more, once from the statement alone and once from its source alone, and records each difference as a lead.
+Review support before `statements-v1` is tagged. Nothing here changes a statement. Updated for the Q2, Q3 and Q4 restatements of `bridge`, the must-fail gate and the verdict. For each of the 16 theorems in `lean/JSG/Statements.lean`, it shows the Prop its mutant refutes in `lean/JSG/Tests/Mutants.lean`, next to the statement. The [statements-v2](#statements-v2), [statements-v3](#statements-v3), [statements-v4](#statements-v4), [statements-v5](#statements-v5) and [statements-v6](#statements-v6) sections at the end do the same for the seven, three, eight, four and one theorems those versions add. The section after them, [Gamers and the kill matrix](#gamers-and-the-kill-matrix-the-ordinal-core), tests the other direction for the ordinal core's ten theorems: definitions that satisfy them yet do what the corpus forbids, and which one-change mutants they kill. The next, [Independent readings](#independent-readings-the-ordinal-core), reads the same ten statements twice more, once from the statement alone and once from its source alone, and records each difference as a lead. The last, [Gamers outside the ordinal core](#gamers-outside-the-ordinal-core-leads), lists as leads the gamers an outside review found for Milestone 2's theorems.
 
 **How to read it.**
 - **Same Prop:** the mutant refutes the statement's own named definition with the mutant plugged in.
@@ -214,6 +214,8 @@ theorem fold_check_vacuous_mutant :
     ¬ ∀ (Rmax lam : ℝ), 0 ≤ Rmax → ∀ rs : List ℝ, foldUncapped Rmax lam rs ≤ Rmax
 ```
 
+JSG IV's aggregator lemma (`lem:agg`) folds from the first reading, which nothing weights or caps, and weights each later one by λφ^𝕀[E-VC], with an emergency penalty φ ≥ 1. `fold` starts from 0, so it weights and caps the first reading too, and leaves out φ, which is the case φ = 1. From two readings on, both are capped at R\_max, so both checks are vacuous. At one reading, the lemma's bound by R\_max needs that reading to be at most R\_max.
+
 ### 15. `mfGate_signed`: restated copy with the gate swapped
 ```lean
 -- Statement
@@ -351,6 +353,8 @@ theorem pass_sound_mutant : ¬ PassSoundHolds retuneRed (afterListed retuneRed)
 ```
 
 `PassSoundHolds M (afterStage M)` is `pass_sound` at these fixtures. `Passes` unfolds to the grade check and `pendingAfter`, the fold of `afterStage`, from `windowStart`. In the counterexample, EF emits RetuneDisabledInRed while Red, and PR later produces the witness. The mutant lets PR discharge it, so the window passes, though EF, its only authority, never discharges it.
+
+JSG V's `DischargedBy` lets more than one stage discharge some obligations: PR or EF for RetuneDisabledInRed, CBF or Ω for RequiresDepCert(CVaR), and any stage, on expiry, for OverrideActive. `DischargeMatrix` gives each obligation one authority, so a window passes in fewer cases.
 
 ### 20. `pass_complete`: restated copy
 ```lean
@@ -971,7 +975,7 @@ Mutants show that a statement can fail. This section tests the other direction, 
 
 Both are in `lean/JSG/Tests/Gamers.lean`, which imports only the definitions and `JSG.Tests.Mutants`, as `Mutants.lean` imports only the definitions.
 
-**Left out.** The twins' agreement theorems (§§27–34): they kill any mutant whose twin isn't changed with it, which says nothing about behaviour. By decision 0, budgets, residuals, leases, obligations, the frontier charge and the Loader wait, and so do `LoaderStep`'s guards and Milestone 2's gamer, a last stage that clears everything.
+**Left out.** The twins' agreement theorems (§§27–34): they kill any mutant whose twin isn't changed with it, which says nothing about behaviour. By decision 0, budgets, residuals, leases, obligations, the frontier charge and the Loader wait, and so do `LoaderStep`'s guards and Milestone 2's gamer, a last stage that clears everything. An outside review has since made that search, and its gamers are leads in [the last section](#gamers-outside-the-ordinal-core-leads).
 
 ### Gamers
 
@@ -1129,3 +1133,18 @@ The pilot computes with the twins, under θ = 0 on every axis ([Q12](QUEUE.md)).
 - **JSG V's monoid laws** give an identity, the all-zero grade, and the vertical operator's idempotence. No frozen theorem states either. Idempotence on floors is the gamers section's candidate against `floorAdd`.
 - **`accept_bounds_truth` reads no lower end,** as the back-translation noted. It's the gamers section's `enclosesHiOnly`.
 - **A narrowing may be any sub-interval,** a point included, whether or not evidence could reach it, as `definitelyFails_spec`'s back-translation noted. D's and G's docstrings read a narrowing as more evidence, as `Narrows`' docstring does.
+
+## Gamers outside the ordinal core: leads
+
+Decision 0 put off the gamer search for the theorems outside the ordinal core ([Left out](#gamers-and-the-kill-matrix-the-ordinal-core)). An outside review of `752b6ba`, on 2026-12-01, made one for Milestone 2's theorems, and found a gamer for each component below. Each satisfies all 39 theorems: its row names the theorems that read what it changes, and says why they still hold; the others don't read it. The review's Lean for them wasn't compiled, and the reviewer checked each by reading the definitions and the proofs in `lean/JSG/Proofs/Milestone2.lean`. None is built in `Gamers.lean`: by decision 0 that waits until its component has a user, and so does any statement that would rule one out. None can change a pilot verdict, since the pilot uses none of these definitions.
+
+| Component, and the theorems that read what the gamer changes | Gamer | What it does wrong | Why the theorems allow it | What would rule it out |
+| --- | --- | --- | --- | --- |
+| Typed obligations: `pass_sound`, `pass_complete` | `Passes` without its grade check, and true of every empty run | Under θ = 0 and β = 0, a window whose grade is the unknown passes, and so does an empty window whose stages never ran | `pass_sound` concludes only about what is pending, and its proof drops the grade check. Both theorems take a run of at least one stage | A theorem that a passing window's grade is accepted, and one that everything pending at a window's start is cleared in its run, whatever the run |
+| Leases: `lease_sound`, `lease_complete`, `xwidth_agrees`, `xleaseVerdict_agrees`; and `pass_sound`, `pass_complete`, through `leaseVerdict` | `Bound.width` and its twin always 0 | [0, 5] passes on an axis leased 1 under θ = 10, as SirusSC's `QPrime` does | Each reads a width, and none says what one is, as none said what the unknown was before `narrows_unknown`. `pass_sound` and `pass_complete` hold whatever the lease verdict is | A theorem that a grade is within a lease β exactly when each axis's upper end is at most its lower end plus β |
+| The concrete Loader: `LoaderStep.inv_step`, `LoaderStep.progress` | A `LoaderStep` that never steps; or one that clears only the stage's ticket, and never an obligation | The first runs no stage. The second leaves every obligation pending | Both are about steps that happen. L1–L10 never read what is pending, and a step lowers what is pending through its ticket alone, since every obligation ranks below a ticket | A theorem that a stage can step when its ticket is pending and its guards hold, and one that a run leaves pending what `pendingAfter` says, which joins it to `Passes` |
+| Frontier charge: `charge_append`, `charge_chatter` | 2A·max(v, 0) per jump on ℝ; on any group, the same through a choice of one of each pair v, −v | Every negative jump is free: [−1, −100] costs 0 | They fix the charge of a list from its parts, and of a pair v, −v, but not of one jump | A theorem that one jump v costs A·‖v‖ |
+| Policy lattice: `expiry_tightens`, `bridge` | An `effective` that ignores the active weakenings, or is always ⊥; a `threshold` that is always ∞ | The first never loosens, and the second is always the loosest policy. The third accepts every grade, the unknown included | They say which way each map moves, and a constant map satisfies that | Theorems at the ends: with no active weakening the policy is the baseline, it is no stricter than any active weakening, and the strictest dial gives θ = 0. And one that joins `effective` to `bridge` |
+| Must-fail gate: `mfGate_signed` | `mfGate` always false; or true only when nothing is removed | The first refuses every change, and the second every removal, a signed one included | It's a safety property, and a gate that refuses more still satisfies it | A theorem that the gate accepts a step that keeps every class or signs what it removes |
+
+The review also noted that neither Loader theorem depends on what the discharge matrix discharges, or on how obligations rank among themselves, and that `LoaderStep` checks the budgets but no lease. So nothing yet joins a finished Loader run to `Passes`. The nearest plan is [IDEAS.md](IDEAS.md#found-while-drafting-statements-v2)'s "No accept rule or halt certificate yet".
