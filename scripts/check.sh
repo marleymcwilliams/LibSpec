@@ -26,20 +26,29 @@ step() { printf '\n== %s\n' "$1"; }
 step "Forbidden forms in every Lean file under lean/ but AxiomAudit.lean and ComparatorTargets.lean (scripts/lean_scan.py)"
 "${PYTHON:-python3}" -B "$root/scripts/lean_scan.py" "$root" || fail=1
 
-# audit_ok <output> <by-name lines>: fails on an axiom other than the three, and unless the output
-# has one axiom line for each declaration the sweep counted, plus the by-name #print axioms lines,
-# so that output with no such lines can't pass.
+# audit_ok <output> <by-name lines>: fails on an axiom other than the three, in a declaration's own
+# line or in the line for the rest; unless the output has one axiom line for each declaration the
+# sweep counted, plus the by-name #print axioms lines; and unless it has the line for the rest
+# and the line for compiled code. So output without them can't pass.
 audit_ok() {
   local joined bad counts n want
-  # Join wrapped lines, then pull out every axiom named in a "depends on axioms: [...]" list.
+  # Join wrapped lines, then pull out every axiom named in an axiom list.
   joined="$(printf '%s\n' "$1" | tr '\n' ' ')"
   bad="$(printf '%s\n' "$joined" \
-    | grep -oE 'depends on axioms: \[[^]]*\]' \
-    | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed -E 's/^ +| +$//g' \
+    | grep -oE 'depends on axioms: \[[^]]*\]|depend on these axioms together: \[[^]]*\]' \
+    | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed -E 's/^ +| +$//g' | grep -v '^$' \
     | grep -vxE 'propext|Classical\.choice|Quot\.sound' | sort -u || true)"
   if [ -n "$bad" ]; then
     echo "FAIL: disallowed axioms:"
     printf '  %s\n' $bad
+    return 1
+  fi
+  if ! printf '%s\n' "$joined" | grep -qE 'axiom audit: [0-9]+ more declarations, internal names included, depend on these axioms together: \['; then
+    echo "FAIL: the audit didn't audit the declarations without a line of their own"
+    return 1
+  fi
+  if ! printf '%s\n' "$joined" | grep -qE 'axiom audit: none of the [0-9]+ declarations is unsafe or partial, has @\[implemented_by\] or @\[extern\], or runs on import'; then
+    echo "FAIL: the audit didn't check how the declarations are compiled"
     return 1
   fi
   counts="$(printf '%s\n' "$joined" \
@@ -60,12 +69,17 @@ audit_ok() {
 step "The axiom audit's check of its output (audit_ok) has teeth; the audit runs after the build"
 sample="'JSG.a' depends on axioms: [propext]
 'JSG.b' does not depend on any axioms
+axiom audit: 3 more declarations, internal names included, depend on these axioms together: [propext, Quot.sound]
+axiom audit: none of the 5 declarations is unsafe or partial, has @[implemented_by] or @[extern], or runs on import
 axiom audit: 1 theorems and 0 definitions in 1 modules"
 if audit_ok "$sample" 1 > /dev/null &&
   ! audit_ok "" 0 > /dev/null &&
   ! audit_ok "$(printf '%s\n' "$sample" | sed 1d)" 1 > /dev/null &&
-  ! audit_ok "${sample/\[propext\]/[propext, sorryAx]}" 1 > /dev/null; then
-  echo "ok: the audit's check passes a full sample, and fails on no output, a missing line and sorryAx"
+  ! audit_ok "${sample/\[propext\]/[propext, sorryAx]}" 1 > /dev/null &&
+  ! audit_ok "${sample/together: \[propext/together: [sorryAx, propext}" 1 > /dev/null &&
+  ! audit_ok "$(printf '%s\n' "$sample" | grep -v 'more declarations')" 1 > /dev/null &&
+  ! audit_ok "$(printf '%s\n' "$sample" | grep -v 'none of the')" 1 > /dev/null; then
+  echo "ok: the audit's check passes a full sample, and fails on no output, a missing line, sorryAx in a declaration's line or the rest's, and no line for the rest or for compiled code"
 else
   echo "FAIL: the audit's check passed a bad sample or failed a good one"
   fail=1
