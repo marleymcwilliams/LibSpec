@@ -4,6 +4,14 @@ Reversible decisions Claude Code made without asking (CLAUDE.md, "When to ask th
 
 The log restarted on 2026-11-28. Every earlier entry is in the log as it stood at `3b481d5` ([on GitHub](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/LOG.md)); offline, `git show 3b481d5e951bb30300195598e9dada5a753ab61c:guide/LOG.md`.
 
+## 2026-12-02
+
+### The pilot's collectors stop where they used to guess (#153)
+
+- **Decided:** a challenge both accepted and rejected stops the pipeline, where the first result counted; a challenge naming no theorem is refused; `pilot/collect.py` stops on a withdrawal or link it can't read exactly; and a definition a challenge leaves to the solution is recorded.
+- **Why:** an outside review's red team, of `752b6ba`, found each where a record could be wrong or silent. Only the last occurs in v1.2's data: ElementaryPositivity, accepted, leaves its witness to the solution. Refusing it would drop an acceptance that may be sound; that's for the statement's reviewer to judge.
+- **To undo:** each weakens a check, so queue it in `guide/QUEUE.md` first.
+
 ## 2026-11-30
 
 ### Comparator's CI step fails on a frozen theorem without a proof (#146)

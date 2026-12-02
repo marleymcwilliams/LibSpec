@@ -1,7 +1,7 @@
 """Tests of pilot/shard_results.py's rules, which scripts/test-pilot-shard.sh runs: the step found by
-its own header in a raw job log, lines split at newlines alone, the swap a result records, and
-which attempt counts. They need no network. Run them with `python3 -B`, so that importing the
-collector leaves no bytecode.
+its own header in a raw job log, lines split at newlines alone, the swap a result records, which
+attempt counts, which runs it reads, and that a conflict makes it exit non-zero. They need no
+network. Run them with `python3 -B`, so that importing the collector leaves no bytecode.
 """
 import io
 import json
@@ -112,25 +112,67 @@ check("the first evidence stands, after unknowns",
 check("the statuses the collector reads are all unknown or evidence",
       set(sr.RESULT.pattern.split("(")[2].split(")")[0].split("|")) - (sr.UNKNOWN | sr.EVIDENCE), set())
 
-# The collector end to end, with GitHub left out: two jobs' logs, one from before swap and one
-# with it. Each attempt records the swap its own log gives, and one whose log gives none, none.
-JOBS = {1: lines(H, "result: Old: outOfMemory in 5 s (cap 9 s), 1 MB free; y"),
-        2: lines(H, "swap: 16G for each challenge's unit, none for the probes",
-                 "swap: New: allowance=16G swap_peak_mb=7",
-                 "result: New: accepted in 5 s (cap 9 s), swap 16G, 1 MB free; y")}
-sr.run_jobs = lambda run: ("0" * 40, 1, [{"name": f"Shard s{i} (trusted)", "id": i, "attempt": 1,
-                                         "conclusion": "success", "html_url": f"job {i}"}
-                                        for i in JOBS])
-sr.job_log = lambda i: JOBS[i].encode("utf-8")
-sys.argv, sys.stdout = ["shard_results.py", "1"], io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
-sr.main()
-sys.stdout.flush()
-sys.stdout.seek(0)
-collected, sys.stdout = json.load(sys.stdout), sys.__stdout__
+# Which runs it reads: only a dispatched run of the shard workflow, since a pull request's run of
+# it runs that pull request's own scripts. GitHub is left out: the run's own record is given.
+def read_run(**info):
+    real_api = sr.api
+    record = {"path": sr.WORKFLOW, "event": "workflow_dispatch", "head_sha": "0" * 40,
+              "run_attempt": 1, **info}
+    sr.api = lambda path: record if path == "runs/7" else {"jobs": []}
+    try:
+        sr.run_jobs("7")
+        return "read"
+    except SystemExit as e:
+        return "refused" if e.code else "exited 0"
+    finally:
+        sr.api = real_api
+
+
+check("a dispatched run of the shard workflow is read", read_run(), "read")
+check("a pull request's run of the shard workflow is refused", read_run(event="pull_request"),
+      "refused")
+check("a dispatched run of another workflow is refused",
+      read_run(path=".github/workflows/ci.yml"), "refused")
+
+
+def collect(jobs):
+    """The collector end to end, with GitHub left out: one run, a job for each log. How it
+    exited, and the file it wrote."""
+    sr.run_jobs = lambda run: ("0" * 40, 1, [{"name": f"Shard s{i} (trusted)", "id": i,
+                                             "attempt": 1, "conclusion": "success",
+                                             "html_url": f"job {i}"} for i in jobs])
+    sr.job_log = lambda i: jobs[i].encode("utf-8")
+    sys.argv = ["shard_results.py", "1"]
+    sys.stdout = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    status = 0
+    try:
+        sr.main()
+    except SystemExit as e:
+        status = e.code
+    sys.stdout.flush()
+    sys.stdout.seek(0)
+    written, sys.stdout = json.load(sys.stdout), sys.__stdout__
+    return status, written
+
+
+# Two jobs' logs, one from before swap and one with it. Each attempt records the swap its own log
+# gives, and one whose log gives none, none.
+status, collected = collect({
+    1: lines(H, "result: Old: outOfMemory in 5 s (cap 9 s), 1 MB free; y"),
+    2: lines(H, "swap: 16G for each challenge's unit, none for the probes",
+             "swap: New: allowance=16G swap_peak_mb=7",
+             "result: New: accepted in 5 s (cap 9 s), swap 16G, 1 MB free; y")})
 check("each attempt records the swap its own log gives, and only that",
       {c["name"]: {k: a[k] for a in c["attempts"] for k in ("swap", "swapMax") if k in a}
        for c in collected["challenges"]},
       {"Old": {}, "New": {"swap": "allowance=16G swap_peak_mb=7", "swapMax": "16G"}})
+check("with no conflict, it exits 0", status, 0)
+# An acceptance and a rejection of one challenge: the file is written, the conflict listed, and
+# the collector exits non-zero, since each is a case for Marley.
+status, collected = collect({1: lines(H, "result: Both: accepted in 5 s (cap 9 s)"),
+                             2: lines(H, "result: Both: rejected in 5 s (cap 9 s)")})
+check("a conflict is written and listed, and makes the collector exit non-zero",
+      (collected["conflicts"], bool(status)), (["Both"], True))
 
 print("test_shard_results.py: " + ("FAILED" if failed else "passed"))
 sys.exit(1 if failed else 0)

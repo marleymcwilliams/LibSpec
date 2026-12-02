@@ -3,8 +3,10 @@ trusted shard jobs.
 
 usage: python3 pilot/shard_results.py [--logs DIR] RUN_ID... > pilot/data/comparator-results.json
 
-A result counts only if it is an unmarked "result:" line of the step "Comparator on the shard",
-in the log of a job named "Shard … (trusted)". Only that job writes its log, and
+A run counts only if it's a dispatched run of .github/workflows/pilot-shards.yml. A pull
+request's run of the same workflow runs that pull request's own scripts, so any other run stops
+the collector. A result counts only if it is an unmarked "result:" line of the step "Comparator
+on the shard", in the log of a job named "Shard … (trusted)". Only that job writes its log, and
 scripts/pilot-shard.sh prints everything of the release's marked or with repr, so no line the
 release controls can pass for one. The results artifacts aren't read: the untrusted job of the
 same run could have uploaded one under a trusted job's name.
@@ -20,8 +22,9 @@ listed: each challenge has its "attempts", each with its run, its attempt, its j
 "libspecCommit", the commit the run used, which says which build of the tools gave that result.
 The attempt that counts is the latest, as long as those before it are unknown (cutOff,
 notStarted, outOfMemory, buildError, kernelsDisagree or tooLarge). An acceptance or a rejection
-is never replaced. A challenge with both among its attempts is listed under "conflicts", and
-what counts is whichever came first.
+is never replaced. A challenge with both among its attempts is listed under "conflicts". Each
+is a case for Marley: the file is still written, but the collector exits non-zero, and
+pilot/collect.py and pilot/to_lean.py refuse a file that lists any.
 
 An attempt also keeps what follows the name in its challenge's "unit:", "sample:" and "swap:"
 lines, when its log has them, and "swapMax", the swap its "result:" line says the unit was
@@ -51,6 +54,7 @@ import sys
 import time
 
 REPO = "marleymcwilliams/LibSpec"
+WORKFLOW = ".github/workflows/pilot-shards.yml"
 COMMIT = "7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a"
 JOB = re.compile(r"^Shard ([A-Za-z0-9_-]+) \(trusted\)$")
 # The header GitHub writes at the start of the step "Comparator on the shard": "##[group]Run" and
@@ -94,8 +98,12 @@ def attempt_jobs(run, attempt):
 
 
 def run_jobs(run):
-    """A run's commit, how many attempts it has, and each job it really ran, oldest attempt first."""
+    """A run's commit, how many attempts it has, and each job it really ran, oldest attempt first.
+    It stops on a run that isn't a dispatched run of WORKFLOW."""
     info = api(f"runs/{run}")
+    if info.get("path") != WORKFLOW or info.get("event") != "workflow_dispatch":
+        sys.exit(f"run {run} is a {info.get('event')!r} run of {info.get('path')!r}, not a "
+                 f"dispatched run of {WORKFLOW}, so its shard jobs aren't trusted ones")
     seen = {}
     for attempt in range(info["run_attempt"], 0, -1):
         for job in attempt_jobs(run, attempt):
@@ -217,7 +225,7 @@ def main():
         runs.append(entry_run)
     found = {n: counted(a) for n, a in attempts.items()}
     # An acceptance and a rejection of one challenge would be a real contradiction: never settled
-    # here, always shown.
+    # here, always shown, and the collector exits non-zero once the file is written.
     conflicts = sorted(n for n, a in attempts.items()
                        if len({e["status"] for e in a} & EVIDENCE) > 1)
     for n in conflicts:
@@ -235,6 +243,10 @@ def main():
     }
     json.dump(out, sys.stdout, indent=1, ensure_ascii=False)
     sys.stdout.write("\n")
+    if conflicts:
+        sys.stdout.flush()
+        sys.exit(f"shard_results.py: conflicts, {', '.join(conflicts)}: each is a case for Marley, "
+                 "and pilot/collect.py and pilot/to_lean.py refuse this file while it lists any")
 
 
 if __name__ == "__main__":

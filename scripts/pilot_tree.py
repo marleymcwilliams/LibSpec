@@ -10,7 +10,8 @@ The tree is every file and symbolic link under RELEASE_DIR/lean, except:
 - each package's own .lake directory, which holds its build outputs.
 
 `pack` writes the tree as a tar. `verify` refuses, exiting 1, unless DOWNLOAD_DIR holds exactly
-one file, release-tree.tar, whose entries are exactly RELEASE_DIR's tree, byte for byte. It reads
+one file, release-tree.tar, whose entries are exactly RELEASE_DIR's tree, byte for byte, each
+path once, since a path given twice would let one copy be checked and the other read. It reads
 the tar as a stream and extracts nothing, so nothing in it lands on disk. Every name from the
 tar is printed with repr, so none can pass for a result line or a GitHub workflow command.
 The trusted job builds
@@ -80,8 +81,9 @@ def pack(root, out):
 
 def tar_entries(path):
     """{path: identity} for a tar, read as a stream. Any entry that isn't a plain file or link
-    with a clean relative path under lean/ is a refusal in itself."""
-    out, bad = {}, []
+    with a clean relative path under lean/, or whose path an earlier entry had, is a refusal in
+    itself."""
+    out, bad, seen = {}, [], set()
     with tarfile.open(path, "r|") as t:
         for m in t:
             name = m.name
@@ -90,6 +92,10 @@ def tar_entries(path):
                     or "" in parts or "\\" in name):
                 bad.append(f"unsafe path: {name!r}")
                 continue
+            if name in seen:
+                bad.append(f"given twice: {name!r}")
+                continue
+            seen.add(name)
             if m.issym():
                 out[name] = "link:" + m.linkname
             elif m.isfile():
