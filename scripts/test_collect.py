@@ -13,6 +13,15 @@ may change. The relations:
    order files are fetched in. Nothing either script writes may change.
 3. Through to_lean.py: fields added to the collected data, and its manuscripts and challenges
    reordered.
+4. Stops on what neither script can read exactly or record faithfully, from an outside review's
+   red team (T5, T6, T7 and T11): a withdrawal named other than by the notice's heading, a
+   notice's link in a form collect.py doesn't read, a challenge two docs pages list, a folder
+   it can't place, a challenge whose JSON names no theorem or lists definitions other than by
+   name, a results file that lists conflicts, and text to_lean.py can't write as it is. Each
+   exits non-zero, names what stopped it and writes nothing. A notice's link to its own folder,
+   and an empty definition_names, change nothing. A definition a challenge's JSON names, which
+   Comparator leaves to the solution, is recorded as that challenge's openDefinitions, and
+   changes no other record and no Raw.
 In a README, relation 1 holds in two parts. Where collect.py can read the README with a metric
 in it, the metric changes no record: below the heading line, and as a section of its own
 anywhere but between a withdrawal notice's heading and its links. Where it can't, collect.py
@@ -480,6 +489,113 @@ try:
           "name the README and write nothing, rather than call its manuscript not withdrawn",
           lambda: stops(lambda text: None))
 
+    # 4. Stops. A withdrawal named other than by the notice's heading, in each README it fits.
+    def heading_says(words):
+        return lambda text: (text.replace("# [Withdrawal notice: ", "# [" + words, 1)
+                             if text.startswith("# [Withdrawal notice: ")
+                             else text.replace("# [", "# [" + words, 1))
+
+    check("a withdrawal notice's heading with a capital N, in any README, makes collect.py stop, "
+          "name the README and write nothing", lambda: stops(heading_says("Withdrawal Notice: ")))
+    check("a withdrawal notice's heading with a no-break space, in any README, makes collect.py "
+          "stop, name the README and write nothing",
+          lambda: stops(heading_says("Withdrawal notice:\u00a0")))
+    check("a withdrawal date just below the heading of any README without a notice makes "
+          "collect.py stop, name the README and write nothing",
+          lambda: stops(below_heading("**Withdrawn on October 6, 2026.**"),
+                        lambda f: f not in NOTICES))
+    check("a withdrawal mentioned at the end of any README without a notice makes collect.py "
+          "stop, name the README and write nothing",
+          lambda: stops(at_end("An earlier draft was withdrawn."), lambda f: f not in NOTICES))
+
+    # A notice's link to another preprint in a form collect.py doesn't read.
+    TREE = f"https://github.com/openai/math/tree/{COMMIT}/preprints/"
+    check("a withdrawal notice that links another preprint by a relative path makes collect.py "
+          "stop, name the README and write nothing",
+          lambda: stops(lambda text: text.replace(f"({TREE}", "(../", 1),
+                        lambda f: NOTICES.get(f)))
+    check("a withdrawal notice that links another preprint without its folder's closing slash "
+          "makes collect.py stop, name the README and write nothing",
+          lambda: stops(lambda text: re.sub(r"(preprints/[^/\s()]+)/\)", r"\1)", text, count=1),
+                        lambda f: NOTICES.get(f)))
+
+    def own_folder(f, text):
+        return (text.replace("\n\n## Archived", f" Its folder: [here]({TREE}{f}/).\n\n## Archived",
+                             1) if f in NOTICES else text)
+
+    check("a withdrawal notice that links its own folder changes no record and no Raw",
+          lambda: no_record_changes(release(readme=own_folder)))
+
+    def stops_at(files, path, modes=MODES, results=None):
+        """In each mode, whether collect.py exits non-zero on these files, names path in its
+        message, and writes nothing."""
+        got, want = {}, {}
+        for mode in modes:
+            try:
+                collected(files, mode, results)
+                got[mode] = "it didn't stop"
+            except SystemExit as e:
+                status = 0 if e.code is None else e.code if isinstance(e.code, int) else 1
+                got[mode] = {"exits non-zero": status != 0, "names it": path in str(e.code),
+                             "writes": written}
+            want[mode] = {"exits non-zero": True, "names it": True, "writes": b""}
+        return got, want
+
+    ROW = "| `AlphaMain` | [AlphaMain.lean](../ComparatorChallenges/AlphaMain.lean) |\n"
+    check("a challenge that a second docs page lists too makes collect.py stop, name that page "
+          "and write nothing",
+          lambda: stops_at(release(page=lambda text: text + ROW if "# Family 002" in text
+                                   else text), "lean/docs/002.md"))
+    STRAY = "Stray-notes-May-1-2026"
+    check("with --all, a folder that CONTENTS.md doesn't list, with no notice and no listed "
+          "folder of its name, makes collect.py stop, name the folder and write nothing",
+          lambda: stops_at(dict(BASE, **{f"preprints/{STRAY}/README.md":
+                                         "# [Stray notes](paper.pdf)\n\nNotes.\n"}),
+                           f"preprints/{STRAY}/", ["with --all"]))
+    check("a challenge whose JSON names no theorem makes collect.py stop, name the JSON and "
+          "write nothing",
+          lambda: stops_at(release(config={"theorem_names": []}), "lean/ComparatorChallenges/"))
+    def defining(name, defs):
+        """The miniature, with one challenge's JSON naming these definitions."""
+        files = dict(BASE)
+        path = f"lean/ComparatorChallenges/{name}.json"
+        files[path] = json.dumps(dict(json.loads(files[path]), definition_names=defs), indent=2)
+        return files
+
+    check("a challenge whose definition_names isn't a list of names makes collect.py stop, name "
+          "the JSON and write nothing",
+          lambda: stops_at(defining("AlphaMain", "OAI.Alpha.f"),
+                           "lean/ComparatorChallenges/AlphaMain.json"))
+    check("a definition_names that lists an empty name makes collect.py stop, name the JSON and "
+          "write nothing",
+          lambda: stops_at(defining("AlphaMain", ["OAI.Alpha.f", ""]),
+                           "lean/ComparatorChallenges/AlphaMain.json"))
+
+    def recorded_open(files, opened):
+        """Each mode's records and what to_lean.py writes, from these files, and the base's,
+        with each challenge in opened given those openDefinitions."""
+        got, want = {}, {}
+        for mode in MODES:
+            out = collected(files, mode)
+            got[mode] = {"records": records(out), "Lean": lean(out)}
+            d = records(base[mode])
+            for c in d["challenges"]:
+                c["openDefinitions"] = opened.get(c["name"], [])
+            want[mode] = {"records": d, "Lean": base_lean[mode]}
+        return got, want
+
+    check("a definition one challenge's JSON names is recorded as that challenge's "
+          "openDefinitions, in each mode, and changes no other record and no Raw",
+          lambda: recorded_open(defining("AlphaMain", ["OAI.Alpha.f"]),
+                                {"AlphaMain": ["OAI.Alpha.f"]}))
+    check("an empty definition_names in every challenge's JSON changes no record and no Raw",
+          lambda: no_record_changes(release(config={"definition_names": []})))
+    CONFLICTED = os.path.join(tmp, "results-conflicted.json")
+    with open(CONFLICTED, "w", encoding="utf-8") as f:
+        json.dump(dict(RESULTS, conflicts=["DeltaMain"]), f, indent=1)
+    check("a results file that lists conflicts makes collect.py stop, name it and write nothing",
+          lambda: stops_at(BASE, CONFLICTED, results=CONFLICTED))
+
     # 2. Reordering the input.
     def nothing_changes(files=None, results=None, **how):
         """Each mode's output, and what to_lean.py writes from it, byte for byte."""
@@ -583,6 +699,38 @@ try:
           lambda: ({m: per_manuscript(lean(as_data(each_manuscripts_challenges_backwards(data[m]))),
                                       facts_unordered) for m in MODES},
                    {m: per_manuscript(base_lean[m], facts_unordered) for m in MODES}))
+
+    # 4. Stops, in to_lean.py: what it can't write as it is.
+    def lean_stops(d, results=None):
+        """Whether to_lean.py exits non-zero on this data and writes nothing."""
+        try:
+            lean(as_data(d), results)
+            return "it didn't stop"
+        except SystemExit as e:
+            status = 0 if e.code is None else e.code if isinstance(e.code, int) else 1
+            return {"exits non-zero": status != 0, "writes": written}
+
+    def retitled(title):
+        d = copy.deepcopy(data["with --all"])
+        d["manuscripts"][0]["title"] = title
+        return d
+
+    STOPPED = {"exits non-zero": True, "writes": b""}
+    check("a title with a right-to-left override, U+202E, makes to_lean.py stop and write nothing",
+          lambda: (lean_stops(retitled("Sums of \u202esquares")), STOPPED))
+    check("a title with a carriage return makes to_lean.py stop and write nothing",
+          lambda: (lean_stops(retitled("Sums of\rsquares")), STOPPED))
+    check("a title with |, which would split a report's table, makes to_lean.py stop and write "
+          "nothing", lambda: (lean_stops(retitled("Sums | squares")), STOPPED))
+    check("a results file that lists conflicts makes to_lean.py stop and write nothing",
+          lambda: (lean_stops(data["with --all"], CONFLICTED), STOPPED))
+    MEASURED = os.path.join(tmp, "measured.json")
+    with open(MEASURED, "w", encoding="utf-8") as f:
+        json.dump({"run": 2, "url": "https://example.org/runs/2",
+                   "results": {"AlphaMain": "accepted"},
+                   "why": "it ran early -/ def injected : Nat := 1 /-"}, f, indent=1)
+    check("measurements whose reason would end the header's comment make to_lean.py stop and "
+          "write nothing", lambda: (lean_stops(data["with --all"], MEASURED), STOPPED))
 finally:
     shutil.rmtree(tmp)
 

@@ -5,18 +5,24 @@ usage: python3 pilot/collect.py [--cache DIR] (--all | FAMILY... [--folder FOLDE
 
 It fetches only text files at the pinned commit, and directory listings from GitHub's tree
 API, and parses them with regular expressions. It writes facts: titles, notice dates,
-families, dependency links, challenge names and the axioms each challenge permits. It never
-runs, imports or builds anything from the release, and it stores none of its paper text or
-Lean code. The release is Apache-2.0 (its root LICENSE and lean/LICENSE at this commit), and
-the output names the source, the commit and the license.
+families, dependency links, challenge names, the axioms each challenge permits and the
+definitions it leaves to the solution. It never runs, imports or builds anything from the
+release, and it stores none of its paper text or Lean code. The release is Apache-2.0 (its
+root LICENSE and lean/LICENSE at this commit), and the output names the source, the commit
+and the license.
 
 Each record holds only facts. The pilot's Lean module turns them into grades
 (lean/JSG/Pilot/Core.lean), so nothing the verdict depends on is computed here.
 
-It stops on a README it can't be sure it has read, rather than misread it: one that's missing,
-one whose first line isn't its heading alone, and a withdrawal notice that links another
-preprint after its first section (readme_facts). It exits non-zero, names the README and writes
-nothing.
+It stops on what it can't be sure it has read, rather than misread it, and on a challenge it
+can't record faithfully. It exits non-zero, names the file and writes nothing. In a README
+(readme_facts), that's one that's missing; one whose first line isn't its heading alone; one
+that mentions a withdrawal anywhere, in any case, without a withdrawal notice's heading; and a
+notice that links another preprint after its first section, by a relative path, or other than
+as preprints/<folder>/. With --all, it's a folder that CONTENTS.md doesn't list, with no notice
+and no listed folder of the same name before its date. Among the challenges, it's one that two
+docs pages list, one whose JSON names no theorem, which Comparator would accept having checked
+nothing, and one whose definition_names isn't a list of names (challenge_facts).
 
 - --all: every manuscript CONTENTS.md lists, and every preprints/ folder whose README carries
   a withdrawal notice. Any other folder is an earlier version of a listed manuscript; it is
@@ -28,15 +34,16 @@ nothing.
   CONTENTS.md no longer lists.
 - --cache: a directory that keeps each fetched file, so that a rerun reads it from there.
 - --comparator: our trusted Comparator results, pilot/data/comparator-results.json as
-  pilot/shard_results.py writes it. A file not marked trusted is refused. Each result is
-  accepted, rejected, kernelsDisagree, outOfMemory, buildError, tooLarge, cutOff or notStarted,
-  and a challenge without one is "notRun".
+  pilot/shard_results.py writes it. A file not marked trusted, or that lists conflicts, is
+  refused. Each result is accepted, rejected, kernelsDisagree, outOfMemory, buildError,
+  tooLarge, cutOff or notStarted, and a challenge without one is "notRun".
 """
 import argparse
 import concurrent.futures
 import hashlib
 import json
 import os
+import posixpath
 import re
 import sys
 import urllib.error
@@ -54,6 +61,11 @@ DATED = re.compile(r"-(January|February|March|April|May|June|July|August|Septemb
 # "Withdrawal notice: " if the manuscript is withdrawn, then its title, which holds no square
 # bracket, linked to a PDF beside the README. Every README at the pin begins so.
 HEADING = re.compile(r"# \[(Withdrawal notice: )?[^\[\]]*\]\([^/()\s]+\.pdf\)\s*")
+# A README without that notice's heading that mentions a withdrawal anyway can't be read.
+WITHDRAW = re.compile(r"withdraw", re.I)
+# A link's target, in Markdown or HTML: [text](target), [label]: target and href="target".
+LINK_TARGET = re.compile(r"\]\(\s*<?([^)\s>]+)|^[ \t]*\[[^\]]+\]:[ \t]*<?([^\s>]+)|"
+                         r"href\s*=\s*[\"']([^\"']+)", re.M | re.I)
 
 read_paths = []
 cache_dir = None
@@ -136,16 +148,23 @@ def contents_map(text):
     return out
 
 
+def stopped(path, why):
+    """Stops on a file it can't be sure it has read, or can't record faithfully, naming it,
+    before anything is written."""
+    sys.exit(f"collect.py: stopped at {path}: {why}")
+
+
 def unreadable(folder, why):
-    """Stops on a README it can't be sure it has read, naming it, before anything is written."""
-    sys.exit(f"collect.py: stopped at preprints/{folder}/README.md: {why}")
+    """Stops on a README it can't be sure it has read."""
+    stopped(f"preprints/{folder}/README.md", why)
 
 
 def readme_facts(text, folder):
     """A preprint README: its title, its withdrawal date if it has a notice, and the preprint
-    folders the notice links to. It stops on a README whose first line isn't its heading alone
-    (HEADING), and on a notice that links another preprint after its first section, since a
-    notice's links are read only up to there."""
+    folders the notice links to, its own aside. It stops on a README whose first line isn't its
+    heading alone (HEADING), and on one without a notice's heading that mentions a withdrawal
+    (WITHDRAW). In a notice, it stops on a link to another preprint after its first section,
+    since a notice's links are read only up to there, and on any that odd_links finds."""
     first = text.split("\n", 1)[0]
     if not HEADING.fullmatch(first):
         unreadable(folder, "its first line isn't its heading alone, \"# [Title](paper.pdf)\" or "
@@ -156,17 +175,69 @@ def readme_facts(text, folder):
     title = m.group(2) if m else None
     date = None
     links = []
+    w = None if withdrawn else WITHDRAW.search(text)
+    if w:
+        line = text.count("\n", 0, w.start()) + 1
+        unreadable(folder, f"it mentions a withdrawal, on line {line}, but its heading isn't a "
+                           "withdrawal notice's, \"# [Withdrawal notice: Title](paper.pdf)\", so "
+                           "it can't tell whether the manuscript is withdrawn")
     if withdrawn:
         d = re.search(r"\*\*Withdrawn on ([A-Z][a-z]+ \d{1,2}, \d{4})\.\*\*", text)
         date = d.group(1) if d else "undated"
+        odd = odd_links(text, folder)
+        if odd:
+            unreadable(folder, "its withdrawal notice links another preprint in a form it doesn't "
+                               f"read, {', '.join(odd)}, so it can't be sure which manuscripts the "
+                               "notice links")
         notice = text.split("\n## ", 1)[0]
-        links = sorted(set(re.findall(FOLDER_LINK, notice)))
+        links = sorted(set(re.findall(FOLDER_LINK, notice)) - {folder})
         later = sorted(set(re.findall(FOLDER_LINK, text[len(notice):])) - {folder})
         if later:
             unreadable(folder, f"it's a withdrawal notice that links {', '.join(later)} after "
                                "its first section, and a notice's links are read only up to "
                                "there, so it can't be sure which links are the notice's")
     return {"title": title, "withdrawnOn": date, "noticeLinks": links}
+
+
+def odd_links(text, folder):
+    """In a withdrawn manuscript's README, each link to another preprint that FOLDER_LINK
+    wouldn't read: "preprints/" not followed by a folder and "/", and a relative link that leads
+    from the manuscript's own folder into another, such as ../<folder>/."""
+    odd = []
+    for m in re.finditer("preprints/", text):
+        if not re.match(FOLDER_LINK, text[m.start():]):
+            odd.append(repr(text[m.start():m.start() + 60].split("\n", 1)[0]))
+    for groups in LINK_TARGET.findall(text):
+        target = next(g for g in groups if g)
+        if "preprints/" in target or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:|[/#?]", target):
+            continue  # read above, or a URL, a path from the site's root, or an anchor
+        path = posixpath.normpath(posixpath.join("preprints", folder, target)).split("/")
+        if path[0] == "preprints" and path[1:2] != [folder]:
+            odd.append(repr(target))
+    return odd
+
+
+def challenge_facts(c, text):
+    """A challenge's JSON: its solution module, theorems and permitted axioms, and the
+    definitions it leaves to the solution (openDefinitions). Comparator compares such a
+    definition's type but not its body, which the solution gives, so an acceptance shows the
+    theorems hold with the solution's bodies. It stops on a challenge that names no theorem,
+    which Comparator would accept having checked nothing, and on a definition_names that isn't
+    a list of names."""
+    path = f"lean/ComparatorChallenges/{c}.json"
+    if text is None:
+        stopped(path, "it's missing")
+    cfg = json.loads(text)
+    names = cfg.get("theorem_names")
+    if not (isinstance(names, list) and names and all(isinstance(n, str) and n for n in names)):
+        stopped(path, f"its theorem_names is {names!r}, which names no theorem, and Comparator "
+                      "would accept it having checked nothing")
+    defs = cfg.get("definition_names", [])
+    if not (isinstance(defs, list) and all(isinstance(n, str) and n for n in defs)):
+        stopped(path, f"its definition_names is {defs!r}, which isn't a list of names, so it "
+                      "can't record which definitions the solution gives")
+    return {"solutionModule": cfg["solution_module"], "theorems": names,
+            "permittedAxioms": cfg["permitted_axioms"], "openDefinitions": defs}
 
 
 def docs_facts(text):
@@ -194,6 +265,10 @@ def main():
         c = json.load(open(args.comparator, encoding="utf-8"))
         if c.get("trusted") is not True:
             sys.exit(f"collect.py: {args.comparator} isn't marked trusted, so its results don't count")
+        if c.get("conflicts"):
+            sys.exit(f"collect.py: {args.comparator} lists conflicts, {', '.join(c['conflicts'])}: "
+                     "each was both accepted and rejected, and is a case for Marley, so its "
+                     "results don't count yet")
         results = c["results"]
 
     contents = contents_map(fetch("CONTENTS.md"))
@@ -219,9 +294,14 @@ def main():
         for f in unlisted:
             if readme(f)["withdrawnOn"]:
                 folders.add(f)
-            else:
-                earlier.append({"folder": f, "title": readme(f)["title"],
-                                "listedAs": sorted(by_title.get(DATED.sub("", f), []))})
+                continue
+            listed_as = sorted(by_title.get(DATED.sub("", f), []))
+            if not listed_as:
+                stopped(f"preprints/{f}/", "CONTENTS.md doesn't list it, its README has no "
+                                           "withdrawal notice, and no listed folder has its name "
+                                           "before its date, so it's neither graded nor an "
+                                           "earlier version of a listed manuscript")
+            earlier.append({"folder": f, "title": readme(f)["title"], "listedAs": listed_as})
         folders = sorted(folders)
     else:
         folders = sorted({f for f, v in contents.items() if v["family"] in args.families} |
@@ -240,12 +320,13 @@ def main():
     challenges = {}
     for fam, d in docs.items():
         for c in d["challenges"]:
-            cfg = json.loads(fetch(f"lean/ComparatorChallenges/{c}.json"))
+            if c in challenges:
+                stopped(f"lean/docs/{fam}.md", f"it lists {c}, which lean/docs/"
+                        f"{challenges[c]['family']}.md lists too, and a challenge counts for one "
+                        "family's manuscripts")
             challenges[c] = {
                 "family": fam,
-                "solutionModule": cfg["solution_module"],
-                "theorems": cfg["theorem_names"],
-                "permittedAxioms": cfg["permitted_axioms"],
+                **challenge_facts(c, fetch(f"lean/ComparatorChallenges/{c}.json")),
                 "comparator": results.get(c, "notRun"),
             }
 

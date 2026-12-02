@@ -181,8 +181,8 @@ bash "$root/scripts/test-archive-check.sh" || fail=1
 # The pilot's Python, on synthetic input and with no network. The reading lists' and the results
 # collector's tests also run in the shard workflow's self-test, but that runs only when started by
 # hand or on a pull request that changes a path the workflow lists, and never on main.
-step "The pilot's Python: the collectors' metamorphic tests (scripts/test_collect.py), and the reading lists' and the results collector's rules"
-for t in test_collect.py test_reading_list.py test_shard_results.py; do
+step "The pilot's Python: the collectors' metamorphic tests (scripts/test_collect.py), the reading lists' and the results collector's rules, and the tree check's"
+for t in test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
   "${PYTHON:-python3}" -B "$root/scripts/$t" || fail=1
 done
 

@@ -100,11 +100,22 @@ def config(lean_dir, name, out):
     for k in ("challenge_module", "solution_module"):
         if not isinstance(cfg.get(k), str) or not re.match(r"^[A-Za-z0-9_.]+$", cfg[k]):
             sys.exit(f"FAIL: {name}: {k} isn't a module name")
+    # Comparator accepts a config that names no theorem having checked nothing, so its
+    # acceptance would mean nothing. It compares a definition the config names by its type, not
+    # its body, which the solution gives, so the log names each one. pilot/collect.py refuses
+    # the same configs, and records those definitions as the challenge's openDefinitions.
+    names = cfg.get("theorem_names")
+    if not (isinstance(names, list) and names and all(isinstance(n, str) and n for n in names)):
+        sys.exit(f"FAIL: {name}: theorem_names is {names!r}, which names no theorem")
+    defs = cfg.get("definition_names", [])
+    if not (isinstance(defs, list) and all(isinstance(n, str) and n for n in defs)):
+        sys.exit(f"FAIL: {name}: definition_names is {defs!r}, which isn't a list of names")
     # Full strength, whatever the release's config says. Anything not in KEEP, such as an
     # external kernel's command, is dropped.
     cfg["enable_nanoda"] = True
     json.dump(cfg, open(out, "w", encoding="utf-8"), indent=2)
     print("theorems:", repr(cfg.get("theorem_names", [])), file=sys.stderr)
+    print("definitions the solution gives:", repr(defs), file=sys.stderr)
     print("permitted axioms:", repr(cfg.get("permitted_axioms", [])), file=sys.stderr)
     print(cfg["solution_module"])  # checked against the pattern above
 
