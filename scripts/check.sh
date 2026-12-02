@@ -20,36 +20,11 @@ fail=0
 
 step() { printf '\n== %s\n' "$1"; }
 
-step "Forbidden tokens in Proofs, Lemmas, Tests, Harness and Pilot, and Gate.lean, and that check has teeth"
-dirs=()
-for d in Proofs Lemmas Tests Harness Pilot; do
-  if [ -d "$lean_dir/JSG/$d" ]; then dirs+=("$lean_dir/JSG/$d"); fi
-done
-# The harness's entry point sits beside the checks in lean/, outside those directories.
-if [ -f "$lean_dir/Gate.lean" ]; then dirs+=("$lean_dir/Gate.lean"); fi
-# An axiom may follow attributes and modifiers. implemented_by, extern and unsafe would let the
-# harness's compiled code differ from the definitions its theorems are about. The scan can't see
-# every syntax, so lean/AxiomAudit.lean also fails on any axiom a swept module declares.
-pattern='\bsorry\b|\badmit\b|native_decide|decide[[:space:]]+\+native|\bimplemented_by\b|\bextern\b|\bunsafe\b'
-pattern+='|^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|partial)[[:space:]]+)*axiom[[:space:]]'
-if grep -rnE --include='*.lean' "$pattern" "${dirs[@]}"; then
-  echo "FAIL: forbidden token found"
-  fail=1
-else
-  echo "ok"
-fi
-caught=0
-for line in 'axiom a : False' '  private axiom a : False' '@[simp] axiom a : False' \
-    '@[instance] protected noncomputable axiom a : False' 'unsafe def f : Nat := 0' \
-    '@[implemented_by g] def f : Nat := 0' '@[extern "f"] opaque f : Nat' \
-    'theorem t : True := sorry' 'example : 1 = 1 := by native_decide' \
-    'example : 1 = 1 := by decide  +native'; do
-  if printf '%s\n' "$line" | grep -qE "$pattern"; then caught=$((caught + 1)); else echo "FAIL: the scan misses: $line"; fi
-done
-for line in 'theorem t : True := trivial' '-- it permits an axiom beyond the three' 'def axiomatic : Nat := 1'; do
-  if printf '%s\n' "$line" | grep -qE "$pattern"; then echo "FAIL: the scan flags a clean line: $line"; caught=-99; fi
-done
-if [ "$caught" -eq 10 ]; then echo "ok: the scan catches each of 10 forbidden lines and passes 3 clean ones"; else fail=1; fi
+# What the scan reads and fails on, and its exceptions, are in scripts/lean_scan.py. Its tests,
+# scripts/test_lean_scan.py, run with the pilot's below. A text scan can't see every syntax, so
+# the axiom audit, after the build, checks the declarations themselves (lean/AxiomAudit.lean).
+step "Forbidden forms in every Lean file under lean/ but AxiomAudit.lean and ComparatorTargets.lean (scripts/lean_scan.py)"
+"${PYTHON:-python3}" -B "$root/scripts/lean_scan.py" "$root" || fail=1
 
 # audit_ok <output> <by-name lines>: fails on an axiom other than the three, and unless the output
 # has one axiom line for each declaration the sweep counted, plus the by-name #print axioms lines,
@@ -176,11 +151,12 @@ step "No archive/, and SirusSC's files in fixtures/sirusc/ as at v1.1 (scripts/a
 bash "$root/scripts/archive-check.sh" || fail=1
 bash "$root/scripts/test-archive-check.sh" || fail=1
 
-# The pilot's Python, on synthetic input and with no network. The reading lists' and the results
-# collector's tests also run in the shard workflow's self-test, but that runs only when started by
-# hand or on a pull request that changes a path the workflow lists, and never on main.
-step "The pilot's Python: the collectors' metamorphic tests (scripts/test_collect.py), the reading lists' and the results collector's rules, and the tree check's"
-for t in test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
+# The token scan's tests and the pilot's Python, on synthetic input and with no network. The
+# reading lists' and the results collector's tests also run in the shard workflow's self-test, but
+# that runs only when started by hand or on a pull request that changes a path the workflow
+# lists, and never on main.
+step "The Python tests: the token scan's (scripts/test_lean_scan.py), the collectors' metamorphic tests (scripts/test_collect.py), the reading lists' and the results collector's rules, and the tree check's"
+for t in test_lean_scan.py test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
   "${PYTHON:-python3}" -B "$root/scripts/$t" || fail=1
 done
 
