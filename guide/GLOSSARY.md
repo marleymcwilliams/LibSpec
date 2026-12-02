@@ -16,7 +16,7 @@ The standard name is the established term where there is one, and a source is na
 | Unknown | Top (⊤), as in abstract interpretation (Cousot & Cousot 1977): a fail-safe default (Saltzer & Schroeder 1975). "Lease" collides: a lease is limited in time (Gray & Cheriton 1989), and this one isn't | The interval \[0, ∞\]; a lease β allows width up to β, and anything wider is a breach | ⊤unk (JSG V, PDE); ⊥ in SCp1 and SCp2, placed below every value (a known defect); "third value" (SIRUS spec) | Core v2; PDE I4b |
 | Combine **⊕** | The interval extensions of max and + | Endpointwise max on M, + on S; a commutative monoid, not a join (on S, g ⊕ g = 2g) | "Parallel join"; horizontal ⊙ (JSG V); ∧ (PDE; SCp1, Def 2.2); ⊎ and ⊙ (SCp2) | Core v2 |
 | Sequential composition | None: it's combine | Resolved: the same ⊕; sequence and parallel differ only in data flow | vertical ∧ (JSG V); ∧ (SCp1, Prop 7.4, where it is ⊕); ⋆ (SCp2, whose "∧ ≡ ⋆" misreads SCp1) | Core v2 |
-| Residual **θ ⊸ g** | Truncated subtraction (monus) | Budget left for later stages: θ ⊖ g on S; θ on M when g ≤ θ | None | Core v2 |
+| Residual **θ ⊸ g** | Truncated subtraction (monus) | Budget left for later stages: θ ⊖ g on S when g ≤ θ < ∞; θ on M when g ≤ θ | None | Core v2 |
 | Decision **D** | A two-valued verdict. Some runtime monitors add a third, inconclusive one (Bauer, Leucker & Schallhart) | {REJECT < ACCEPT}; no third value | "Q" in the SIRUS spec | SIRUS spec §1.2 |
 | Verdict map **δ\_θ** | A conjunctive screen on worst cases: robust satisficing, in Ben-Haim's info-gap terms | Indicator of the down-set of θ, read on upper endpoints | Implicit threshold checks | Core v2 |
 | Definite failure | Guarded rejection, in JCGM 106:2012's terms | A grade fails definitely when some axis's lower end is above its threshold. Then every grade that narrows it is rejected; any other rejection is one that more evidence can undo | None: SCp1 gives a missing input and a failing one the same rejection | New: `statements-v5` (`DefinitelyFails`, and `definitelyFails_spec`, proved in Milestone 5) |
@@ -49,7 +49,7 @@ Sequential and parallel composition use the same ⊕. A stage is a function X �
 **2. Residuated budgets.** The verdict is the indicator of the down-set of θ, read on upper endpoints. On budget axes, accepted parts do not combine into an accepted whole, so each stage is checked against the residual that earlier stages left:
 
 ```latex
-\theta \multimap g = \max\{h : g \oplus h \le \theta\} = \begin{cases} \theta & \text{floor axis, when } g \le \theta \\ \theta \ominus g \ \text{(truncated subtraction)} & \text{budget axis} \end{cases}
+\theta \multimap g = \max\{h : g \oplus h \le \theta\} = \begin{cases} \theta & \text{floor axis, when } g \le \theta \\ \theta \ominus g \ \text{(truncated subtraction)} & \text{budget axis, when } g \le \theta < \infty \end{cases}
 ```
 
 The same mechanism covers thresholds, the frontier charge, the governance cap and any explicit step bound. The frontier charge is total variation: A · Σ‖jump\_k‖ at the finest resolution. It is additive under concatenation, so no regrouping can change it, and chattering across a frontier and back is never free. A is computed conservatively, with ν̂\_min as a lower confidence bound and κ\_max, r\_tube as upper bounds, in ENNReal so that ν̂\_min = 0 gives A = ∞.

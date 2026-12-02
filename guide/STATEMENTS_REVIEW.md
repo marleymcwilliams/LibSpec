@@ -422,6 +422,8 @@ theorem threads_spec_mutant :
     ¬ ∀ θ : ENNReal, θ ≠ ⊤ → ∀ xs : List ENNReal, (ResidualOnly θ xs ↔ xs.sum ≤ θ)
 ```
 
+At θ = ∞ threading depends on order, since ∞ − ∞ = 0: stages ∞ then 1 fail, and 1 then ∞ pass, though both total ∞. So `threads_spec`, like `residual_spec`, takes θ finite.
+
 ### The Loader runs a window
 ```lean
 -- Witness: from T-Boot's state, EF and then PR, and the window passes
