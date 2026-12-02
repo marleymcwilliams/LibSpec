@@ -26,6 +26,9 @@
 /.github/ @marleymcwilliams
 /guide/decisions/ @marleymcwilliams
 
+# Its entries are decisions CLAUDE.md leaves to Marley, so changing or removing one is Marley's call.
+/guide/QUEUE.md @marleymcwilliams
+
 # "They decide and record what counts as evidence." The review protocol decides what counts as
 # evidence on statement_fidelity, and it holds the named reviewers' list.
 /pilot/ @marleymcwilliams
