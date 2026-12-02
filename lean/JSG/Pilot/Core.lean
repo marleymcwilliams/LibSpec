@@ -13,7 +13,8 @@ Proved, with only the three axioms:
 - so no dependency can rescue a manuscript its own record rejects (`no_rescue`);
 - nothing carries into a manuscript whose formalization is complete
   (`closure_of_complete`);
-- the report is empty exactly when the verdict accepts (`report_eq_nil`).
+- an axis is in the report exactly when it is above its threshold (`mem_report`), and the
+  report is empty exactly when the verdict accepts (`report_eq_nil`).
 
 That the closure settles within as many rounds as there are manuscripts isn't proved in
 general here. For each set of records, a calibration module proves that the closure is a
@@ -393,6 +394,24 @@ def report (m : Fin n) : List (Axis × Why n) :=
     if θ0 a < (R.closure m a).hi then some (a, R.why m a) else none
 
 end Release
+
+/-- An axis is in the report exactly when its closure is above its threshold, as
+    `JSG.Harness.mem_report` says of the harness's report. -/
+theorem mem_report {n : ℕ} (R : Release n) (m : Fin n) (a : Axis) :
+    (∃ w, (a, w) ∈ R.report m) ↔ θ0 a < (R.closure m a).hi := by
+  unfold Release.report
+  constructor
+  · rintro ⟨w, hw⟩
+    rw [List.mem_filterMap] at hw
+    obtain ⟨b, -, hb⟩ := hw
+    split_ifs at hb with h
+    simp only [Option.some.injEq, Prod.mk.injEq] at hb
+    obtain ⟨rfl, -⟩ := hb
+    exact h
+  · intro h
+    refine ⟨R.why m a, ?_⟩
+    rw [List.mem_filterMap]
+    exact ⟨a, Axis.mem_all a, by simp [h]⟩
 
 /-- The report is empty exactly when the verdict accepts. -/
 theorem report_eq_nil {n : ℕ} (R : Release n) (m : Fin n) :
