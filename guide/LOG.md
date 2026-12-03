@@ -6,7 +6,7 @@ The log restarted on 2026-11-28. Every earlier entry is in the log as it stood a
 
 ## 2026-12-03
 
-### Results come from Comparator's verdict file, not its log (#NNN)
+### Results come from Comparator's verdict file, not its log (#156)
 
 - **Decided:** results come from a verdict Comparator writes outside the sandbox, never its log; Lean's kernel out of stack is a build error.
 - **Why:** an outside review of `752b6ba` found that a build's line in the log could turn an unknown into a rejection.
