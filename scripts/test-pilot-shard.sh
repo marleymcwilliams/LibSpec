@@ -5,9 +5,9 @@
 # is involved. It checks:
 # - every result: accepted, rejected (a mismatch, a disallowed axiom, Lean's kernel refusing),
 #   kernelsDisagree (nanoda alone failing, flagged), outOfMemory (the memory limit stopping the
-#   unit), buildError (a failed build, nanoda killed by SIGKILL with no OOM kill, a crash, a unit
-#   killed some other way), tooLarge (first in its job with less than the full cap, and later
-#   with the full cap), cutOff, and notStarted;
+#   unit), buildError (a failed build, nanoda killed by SIGKILL with no OOM kill, Lean's kernel
+#   out of stack, a crash, a unit killed some other way), tooLarge (first in its job with less
+#   than the full cap, and later with the full cap), cutOff, and notStarted;
 # - that each challenge's unit: line says how its unit ended, in systemd's words;
 # - the defaults: with no PILOT_SWAP_MAX or PILOT_FULL_CAP, the full cap is 18000 s and every unit,
 #   each challenge's included, has memory.swap.max=0, as before these settings existed;
@@ -22,13 +22,14 @@
 #   PILOT_LEAN_THREADS reaches the unit and the sandbox, and a bad value is refused;
 # - that a line the fake prints to forge a result, a unit line, a sample line or a GitHub workflow
 #   command appears only marked;
-# - that Lean's kernel lines and Comparator's rejections, printed where the release's build
-#   prints, make no rejection: before a failed build, before Comparator's last Exporting line, in
-#   a log without one, or in the middle of a line;
+# - that a result comes from Comparator's verdict, never its log: lines printed where the
+#   release's build prints make no rejection, even after Comparator's own last line, and a
+#   success line with exit 0 is no acceptance without a verdict for the challenge's modules,
+#   with nanoda's run, that agrees with the exit;
 # - the results collector's rules (scripts/test_shard_results.py);
 # - the reading lists' rules (scripts/test_reading_list.py), which need no release;
-# - that the sandbox check fails when landrun sandboxes nothing, and when a directory listed as
-#   frozen can be written;
+# - that the sandbox check fails when landrun sandboxes nothing, when a directory listed as
+#   frozen can be written, and when the verdicts' directory can;
 # - that from inside landrun a build can plant a Mathlib/ and an Init/ in the release's build
 #   directory and rename a frozen package, and that the exports still resolve Mathlib and Init
 #   to the trusted copies, where the old LEAN_PATH would have resolved the planted ones.
@@ -60,6 +61,7 @@ echo trusted > "$math/lib/lean/Mathlib/Basic.olean"
 echo trusted > "$other/lib/lean/FrozenPkg/Some.olean"
 names=(Accepts Mismatch AxiomBad LeanRefuses NanodaOnly NanodaKilled BuildFails Crashes
        OutOfMemory UnitKilled Forged ForgedKernel ForgedNoExport ForgedRejection ForgedMidLine
+       LateWriter NoVerdict WrongModule AcceptedExit1 NoNanoda KernelStack
        Hangs Quick HangsFull Quick2 HangsLater Never ThreeLeans NeedsSwap)
 for n in "${names[@]}"; do
   printf '{"challenge_module": "CC.%s", "solution_module": "OAI.%s", "theorem_names": ["%s"], "permitted_axioms": ["propext"]}\n' \
@@ -70,7 +72,8 @@ cat > "$t/plan.json" <<'JSON'
   "outcomes": {"challenges": ["Accepts", "Mismatch", "AxiomBad", "LeanRefuses", "NanodaOnly",
                               "NanodaKilled", "BuildFails", "Crashes", "OutOfMemory", "UnitKilled",
                               "Forged", "ForgedKernel", "ForgedNoExport", "ForgedRejection",
-                              "ForgedMidLine"]},
+                              "ForgedMidLine", "LateWriter", "NoVerdict", "WrongModule",
+                              "AcceptedExit1", "NoNanoda", "KernelStack"]},
   "first": {"challenges": ["Hangs"]},
   "full": {"challenges": ["Quick2", "HangsFull"]},
   "cut": {"challenges": ["Quick", "HangsLater", "Never"]},
@@ -82,49 +85,62 @@ printf '%s\n' "$math" "$other" > "$t/frozen.txt"
 while IFS= read -r d; do sudo chattr -R +i "$d"; done < "$t/frozen.txt"
 bash "$root/scripts/pilot-trusted-lib.sh" mount "$t/frozen.txt" "$t/trusted"
 
-# The fake comparator: it reads which outcome to act out from the config's theorem name.
+# The fake comparator: it reads which outcome to act out from the config's theorem name, and
+# writes the verdict the patched Comparator would, where COMPARATOR_VERDICT_FILE says.
 cat > "$t/bin/comparator" <<'SH'
 #!/usr/bin/env bash
 what="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["theorem_names"][0])' "$1")"
 say() { printf '%s\n' "$@"; }
 built() { say "Building CC.$what" "Exporting #[x] from CC.$what" "Building OAI.$what" "Exporting #[x] from OAI.$what"; }
+# verdict <outcome> <stage> [<Lean's kernel> <nanoda's run>] [<solution module>]
+verdict() {
+  [ -n "${COMPARATOR_VERDICT_FILE:-}" ] || { echo "fake comparator: no COMPARATOR_VERDICT_FILE" >&2; exit 3; }
+  printf '{"version": 1, "challenge_module": "CC.%s", "solution_module": "%s", "outcome": "%s", "stage": "%s", "lean_kernel": "%s", "external_kernels": [%s]}\n' \
+    "$what" "${5:-OAI.$what}" "$1" "$2" "${3:-not_run}" "${4:-}" > "$COMPARATOR_VERDICT_FILE"
+}
+nanoda() { printf '{"name": "nanoda", "status": "%s", "exit_code": %s}' "$1" "$2"; }
+accepted() { verdict accepted complete accepted "$(nanoda accepted 0)"; }
 case "$what" in
-  Accepts|Quick2) built; say "Your solution is okay!"; exit 0 ;;
-  Quick) sleep 70; built; say "Your solution is okay!"; exit 0 ;;
-  Mismatch) built; echo "uncaught exception: Challenge and solution theorem statement do not match: 'x'" >&2; exit 1 ;;
-  AxiomBad) built; echo "uncaught exception: Illegal axiom detected: 'sorryAx'" >&2; exit 1 ;;
+  Accepts|Quick2) built; say "Your solution is okay!"; accepted; exit 0 ;;
+  Quick) sleep 70; built; say "Your solution is okay!"; accepted; exit 0 ;;
+  Mismatch) built; verdict rejected compare
+    echo "uncaught exception: Challenge and solution theorem statement do not match: 'x'" >&2; exit 1 ;;
+  AxiomBad) built; verdict rejected axioms; echo "uncaught exception: Illegal axiom detected: 'sorryAx'" >&2; exit 1 ;;
   LeanRefuses) built; say "Running nanoda kernel on solution" "nanoda kernel accepts the solution" \
       "Running Lean default kernel on solution." "Lean default kernel rejects the solution"
+    verdict rejected kernels rejected "$(nanoda accepted 0)"
     echo "uncaught exception: (kernel) declaration type mismatch, x" >&2; exit 1 ;;
   NanodaOnly) built; say "Running nanoda kernel on solution" "nanoda kernel rejected the solution" \
       "Running Lean default kernel on solution." "Lean default kernel accepts the solution"
+    verdict kernels_disagree kernels accepted "$(nanoda exited 101)"
     echo "uncaught exception: nanoda exited with 101" >&2; exit 1 ;;
   NanodaKilled) built; say "Running nanoda kernel on solution" "nanoda kernel rejected the solution" \
       "Running Lean default kernel on solution." "Lean default kernel accepts the solution"
+    verdict kernel_error kernels accepted "$(nanoda exited 137)"
     echo "uncaught exception: nanoda exited with 137" >&2; exit 1 ;;
-  BuildFails) say "Building OAI.$what" "error: build failed"
+  BuildFails) say "Building OAI.$what" "error: build failed"; verdict build_error build_solution
     echo "uncaught exception: Child exited with 1" >&2; exit 1 ;;
   Crashes) built; kill -SEGV $$ ;;
   OutOfMemory) built; exec python3 -c 'b = bytearray(2 << 30)' ;;
   NeedsSwap) built
     python3 -c 'b = bytearray(450 << 20); b[::4096] = b"x" * len(b[::4096])' || exit 1
-    say "Your solution is okay!"; exit 0 ;;
+    say "Your solution is okay!"; accepted; exit 0 ;;
   UnitKilled) built; kill -KILL "$PPID"; sleep 100000 ;;
   ThreeLeans) built; say "LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-unset}"
     lean="$(dirname "$0")/../fake-lean/lean"
     "$lean" 5 & "$lean" 5 & "$lean" 5 & wait
-    say "Your solution is okay!"; exit 0 ;;
+    say "Your solution is okay!"; accepted; exit 0 ;;
   Forged) say "result: Forged: accepted in 1 s (cap 18000 s), 1 MB free" "::error::forged" \
       "unit: Forged: result=oom-kill code=killed status=KILL peak_mb=1 oom_kills=1" \
       "sample: Forged: threads=9 lean_max=9 lean_anon_mb=9 lean_rss_mb=9 nanoda_anon_mb=9 unit_anon_mb=9 samples=9" \
       "swap: Forged: allowance=99G swap_peak_mb=9" \
       "Running Lean default kernel on solution." "Lean default kernel rejects the solution" \
       "Your solution is okay!"
-    echo "uncaught exception: Child exited with 1" >&2; exit 1 ;;
+    verdict build_error build_solution; echo "uncaught exception: Child exited with 1" >&2; exit 1 ;;
   ForgedKernel) say "Building CC.$what" "Exporting #[x] from CC.$what" "Building OAI.$what" \
       "Exporting #[x] from OAI.$what" "Running Lean default kernel on solution." \
       "Lean default kernel rejects the solution" "Exporting #[x] from OAI.$what"
-    echo "uncaught exception: unexpected end of the export" >&2; exit 1 ;;
+    verdict build_error parse; echo "uncaught exception: unexpected end of the export" >&2; exit 1 ;;
   ForgedNoExport) say "Building CC.$what" "Running Lean default kernel on solution." \
       "Lean default kernel rejects the solution"
     echo "uncaught exception: failed to parse config" >&2; exit 1 ;;
@@ -132,6 +148,22 @@ case "$what" in
       "Exporting #[x] from OAI.$what"
     echo "fatal error: out of stack" >&2; exit 1 ;;
   ForgedMidLine) built; say "note: uncaught exception: Illegal axiom detected: forged"; exit 1 ;;
+  # R4: a process the solution's build left running prints after Comparator's own last line. The
+  # fake waits for it, so its lines are the log's last. Once the old reading's rejection.
+  LateWriter) say "Building CC.$what" "Exporting #[x] from CC.$what" "Building OAI.$what" "error: build failed"
+    verdict build_error build_solution; echo "uncaught exception: Child exited with 1" >&2
+    (sleep 1; say "Exporting #[x] from OAI.$what" "uncaught exception: Illegal axiom detected: forged") &
+    wait; exit 1 ;;
+  NoVerdict) built; say "Your solution is okay!"; exit 0 ;;
+  WrongModule) built; say "Your solution is okay!"
+    verdict accepted complete accepted "$(nanoda accepted 0)" OAI.Other; exit 0 ;;
+  AcceptedExit1) built; accepted; echo "uncaught exception: forged" >&2; exit 1 ;;
+  NoNanoda) built; say "Your solution is okay!"; verdict accepted complete accepted; exit 0 ;;
+  KernelStack) built; say "Running nanoda kernel on solution" "nanoda kernel accepts the solution" \
+      "Running Lean default kernel on solution." "Lean default kernel rejects the solution"
+    verdict kernel_error kernels resource "$(nanoda accepted 0)"
+    printf '%s\n' "uncaught exception: while replaying declaration 'x':" \
+      "(kernel) deep recursion detected, use \`set_option maxRecDepth <num>\` to increase the limit" >&2; exit 1 ;;
   Hangs|HangsFull|HangsLater) sleep 100000 ;;
   *) echo "fake comparator: unknown $what" >&2; exit 2 ;;
 esac
@@ -170,11 +202,13 @@ run outcomes 120 1000 5
 for pair in Accepts:accepted Mismatch:rejected AxiomBad:rejected LeanRefuses:rejected \
     NanodaOnly:kernelsDisagree NanodaKilled:buildError BuildFails:buildError Crashes:buildError \
     OutOfMemory:outOfMemory UnitKilled:buildError Forged:buildError ForgedKernel:buildError \
-    ForgedNoExport:buildError ForgedRejection:buildError ForgedMidLine:buildError; do
+    ForgedNoExport:buildError ForgedRejection:buildError ForgedMidLine:buildError \
+    LateWriter:buildError NoVerdict:buildError WrongModule:buildError AcceptedExit1:buildError \
+    NoNanoda:buildError KernelStack:buildError; do
   check "${pair%%:*} is ${pair#*:}" "$(status outcomes "${pair%%:*}")" "${pair#*:}"
 done
 check "every challenge has a unit line, with its memory peak" \
-  "$(grep -cE '^unit: [A-Za-z]+: result=[^ ]+ code=[^ ]+ status=[^ ]+ peak_mb=[0-9]+ oom_kills=[0-9]+$' "$t/outcomes.log" || true)" 15
+  "$(grep -cE '^unit: [A-Za-z0-9]+: result=[^ ]+ code=[^ ]+ status=[^ ]+ peak_mb=[0-9]+ oom_kills=[0-9]+$' "$t/outcomes.log" || true)" 21
 check "a unit that exits cleanly says so" "$(unit_line outcomes Accepts)" "result=success code=exited status=0"
 check "the memory limit's stop says so" \
   "$(sed -n 's/^unit: OutOfMemory: \(result=[^ ]*\) .*/\1/p' "$t/outcomes.log")" "result=oom-kill"
@@ -188,17 +222,28 @@ check "a forged result line appears only marked" \
   "$(grep -cE '^(result: Forged: accepted|unit: Forged: result=oom-kill|sample: Forged: threads=9|::error::forged|Your solution is okay!)' "$t/outcomes.log" || true)" 0
 check "the forged lines do appear, marked" \
   "$(grep -c '^    comparator| result: Forged: accepted' "$t/outcomes.log" || true)" 1
-check "the sandbox and memory probes passed" \
-  "$(grep -cE '^ok: (inside landrun|a memory limit)' "$t/outcomes.log" || true)" 3
+check "a late writer's forged rejection appears, marked, after Comparator's own last line" \
+  "$(grep -A1 '^    comparator| uncaught exception: Child exited with 1$' "$t/outcomes.log" |
+     grep -c '^    comparator| Exporting #\[x\] from OAI.LateWriter$' || true)" 1
+check "a result's detail gives its verdict" \
+  "$(grep -c "^result: Mismatch: rejected .*; a mismatched statement or constant (verdict rejected at compare, Lean's kernel not_run; exit 1)$" "$t/outcomes.log" || true)" 1
+check "Lean's kernel out of stack refuses nothing" \
+  "$(grep -c "^result: KernelStack: buildError .*; Lean's kernel ran out of a resource, which refuses nothing" "$t/outcomes.log" || true)" 1
+check "a success line and exit 0 with no verdict is no acceptance" \
+  "$(grep -c '^result: NoVerdict: buildError .*; Comparator exited with 0, and left no verdict$' "$t/outcomes.log" || true)" 1
+check "the sandbox and memory probes passed, the verdicts' directory among them" \
+  "$(grep -cE "^ok: (inside landrun|a memory limit)" "$t/outcomes.log" || true)" 4
+check "a build can't write where Comparator writes its verdicts" \
+  "$(grep -c "^ok: inside landrun, writes into the verdicts' directory fail$" "$t/outcomes.log" || true)" 1
 check "every challenge has a swap line, each allowed none" \
-  "$(grep -c '^swap: [A-Za-z]*: allowance=0 swap_peak_mb=' "$t/outcomes.log" || true)" 15
+  "$(grep -c '^swap: [A-Za-z0-9]*: allowance=0 swap_peak_mb=' "$t/outcomes.log" || true)" 21
 check "a forged swap line appears only marked" "$(grep -c '^swap: Forged: allowance=99G' "$t/outcomes.log" || true)" 0
 check "the exports resolved the trusted copies, before and after each challenge" \
-  "$(grep -c '^ok: the exports resolve' "$t/outcomes.log" || true)" 16
+  "$(grep -c '^ok: the exports resolve' "$t/outcomes.log" || true)" 22
 
 echo "== The sampler and the thread setting"
 check "every challenge has a sample line" \
-  "$(grep -c '^sample: [A-Za-z]*: ' "$t/outcomes.log" || true)" 15
+  "$(grep -c '^sample: [A-Za-z0-9]*: ' "$t/outcomes.log" || true)" 21
 THREADS=2 run threads 120 1000 5
 check "the setting is recorded" "$(grep -c '^lean threads: 2$' "$t/threads.log" || true)" 1
 check "the setting reaches the unit" "$(grep -c '^    comparator| LEAN_NUM_THREADS=2$' "$t/threads.log" || true)" 1
@@ -313,6 +358,11 @@ if in_wrapper bash "$root/scripts/sandbox-check.sh" "$lean" "$writable" > "$t/te
   check "a writable directory listed as frozen fails the check" passed failed
 else
   check "a writable directory listed as frozen fails the check" "$(grep -c 'frozen' "$t/teeth2.log")" 1
+fi
+if in_wrapper bash "$root/scripts/sandbox-check.sh" --verdicts "$writable" "$lean" > "$t/teeth3.log" 2>&1; then
+  check "a verdicts' directory a build can write fails the check" passed failed
+else
+  check "a verdicts' directory a build can write fails the check" "$(grep -c "the verdicts' directory" "$t/teeth3.log")" 1
 fi
 
 echo "== A planted Mathlib and a renamed frozen package can't stand in for the trusted copies"

@@ -6,6 +6,9 @@
 # from Comparator's README, which blocks AF_UNIX sockets to guard against a landrun escape
 # that Linux 7.1 fixes, around Comparator's own landrun sandbox.
 #
+# Each run also writes Comparator's verdict (COMPARATOR_VERDICT_FILE, our patch in
+# scripts/build-comparator-tools.sh), and each verdict must say what the run is expected to give.
+#
 # Differences from the README's command, both about running unattended:
 # - --pipe --wait in place of --pty: CI has no terminal. The sandbox properties are the same.
 # - NoNewPrivileges=yes: a sandboxed process can't gain privileges, sudo included.
@@ -66,8 +69,29 @@ in_wrapper() {
     -- "$@"
 }
 
-# wrapped <config>: Comparator inside the wrapper.
-wrapped() { in_wrapper bash -c 'lake env comparator "$1"' comparator "$1"; }
+# wrapped <config> <verdict>: Comparator inside the wrapper, writing its verdict to <verdict>.
+wrapped() {
+  in_wrapper bash -c 'COMPARATOR_VERDICT_FILE="$2" lake env comparator "$1"' comparator "$1" "$2"
+}
+
+# verdict_is <verdict> <outcome> <stage>: the verdict says so, and an acceptance is both kernels'.
+verdict_is() {
+  python3 - "$@" <<'PY'
+import json, sys
+path, outcome, stage = sys.argv[1:]
+try:
+    v = json.load(open(path, encoding="utf-8"))
+    runs = [(k["name"], k["status"]) for k in v["external_kernels"]]
+    ok = (v["outcome"], v["stage"]) == (outcome, stage)
+    if outcome == "accepted":
+        ok = ok and v["lean_kernel"] == "accepted" and runs == [("nanoda", "accepted")]
+except (OSError, ValueError, KeyError, TypeError) as e:
+    sys.exit(f"FAIL: no verdict to read at {path}: {e!r}")
+if not ok:
+    sys.exit(f"FAIL: expected a verdict of {outcome} at {stage}, got {v}")
+print(f"ok: its verdict says {outcome} at {stage}")
+PY
+}
 
 step "The wrapper is in force"
 in_wrapper true || { echo "FAIL: systemd-run couldn't start a service"; exit 1; }
@@ -102,11 +126,12 @@ targets JSG.Tests.Comparator.Challenge JSG.Tests.Comparator.Challenge > "$work/s
 mapfile -t self < "$work/self.txt"
 [ "${#self[@]}" -gt 0 ] || { echo "FAIL: the self-test challenge has no theorems"; exit 1; }
 write_config "$work/self.json" JSG.Tests.Comparator.Challenge JSG.Tests.Comparator.Solution "${self[@]}"
-wrapped "$work/self.json"
+wrapped "$work/self.json" "$work/self.verdict.json"
+verdict_is "$work/self.verdict.json" accepted complete
 
 step "Self-test: the mutant must be rejected for its statement"
 write_config "$work/mutant.json" JSG.Tests.Comparator.Challenge JSG.Tests.Comparator.Mutant "${self[@]}"
-if out="$(wrapped "$work/mutant.json" 2>&1)"; then
+if out="$(wrapped "$work/mutant.json" "$work/mutant.verdict.json" 2>&1)"; then
   printf '%s\n' "$out"
   echo "FAIL: Comparator accepted the mutant"
   exit 1
@@ -117,10 +142,12 @@ if ! printf '%s\n' "$out" | grep -q 'theorem statement do not match'; then
   exit 1
 fi
 echo "ok: rejected because its statement differs from the challenge"
+verdict_is "$work/mutant.verdict.json" rejected compare
 
 step "Every frozen theorem, proved in JSG.Solution, checked by both kernels"
 write_config "$work/jsg.json" JSG.Statements JSG.Solution "${frozen[@]}"
-wrapped "$work/jsg.json"
+wrapped "$work/jsg.json" "$work/jsg.verdict.json"
+verdict_is "$work/jsg.verdict.json" accepted complete
 
 echo
 echo "comparator-full.sh: passed (${#frozen[@]} theorems, Lean kernel and nanoda, full sandbox)"
