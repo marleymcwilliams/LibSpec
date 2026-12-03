@@ -2,7 +2,7 @@ import JSG.Defs
 
 /-!
 Controls for the frozen statements in `JSG.Statements` (Phase 2 of the roadmap, at
-https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-2-freeze-the-statements).
+https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md).
 For each theorem, and for the two definitions that carry a `Mutant:` line:
 
 * a **mutant**: the plausible wrong implementation named in `Statements.lean`, with a
@@ -82,7 +82,7 @@ theorem interchange_mutant : ¬ Interchange jsgVSeq (parComp budget) := by
   simp [jsgVSeq, parComp, combine, combineAxis, budget, k, Bound.known] at this
 
 /-- Mutant: SCp2's operator pair, a real defect (the roadmap's Milestone 1 notes, at
-    https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phases-35-the-three-proof-milestones).
+    https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md, under "Phases 3–5: The three proof milestones").
     Sequence is its ⋆, + on every axis (SirusSC's `Q.sequential`); parallel composition is
     its ⊎, max on floors (`Q.hetero_join`). On a floor axis with a = 1, b = 0, c = 0,
     d = 1, parallel-of-sequences grades max(1 + 0, 0 + 1) = 1 and sequence-of-parallels 2. -/

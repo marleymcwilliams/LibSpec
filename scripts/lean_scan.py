@@ -2,21 +2,28 @@
 
 usage: python3 scripts/lean_scan.py [ROOT]
 
-It reads every .lean file under ROOT/lean/ that git lists, tracked, or untracked and not
-ignored. It leaves out only lean/AxiomAudit.lean and lean/ComparatorTargets.lean: Lake builds
-neither, both are metaprograms by design, and code owners review both. It reads each file as
-text, comments and strings included, since a scan that guessed where Lean's comments and
-strings end could be led past code. It prints the file and line of each forbidden form, and
-exits 1 if it finds one.
+It reads every file under ROOT/lean/ whose name ends in .lean, in any case, that git lists,
+tracked, or untracked and not ignored. Windows and macOS find a file whatever its case, so the
+scan reads names that way too. It leaves out only lean/AxiomAudit.lean and
+lean/ComparatorTargets.lean: Lake builds neither, both are metaprograms by design, and code
+owners review both. It reads each file as text, comments and strings included, since a scan
+that guessed where Lean's comments and strings end could be led past code. It prints the file
+and line of each forbidden form, and exits 1 if it finds one.
 
 What it fails on:
 1. Code that runs while Lean elaborates, or when a module is imported: the commands, terms and
    tactics in RUNS_CODE, every command named register_*, declare_* or builtin_*, any name with
    simproc in it, any aesop tactic, whose inline rules can run a definition, any `#` command,
    and Linarith's config, oracle, preprocessors and discharger options, which it compiles and
-   runs.
+   runs. Lake's too: an import of Lake, of a module under it, or of LakeMain, in any case and
+   after any of import's modifiers; its words in RUNS_CODE, and `meta if` with anything Lean
+   skips between the two, since other imports bring Lake, Mathlib's Cache library among them;
+   and a file named lakefile.lean anywhere under lean/, in any case, since Lake runs a
+   configuration written in Lean, and reads lean/lakefile.lean in place of lean/lakefile.toml,
+   which the statements check pins.
 2. Ways around the kernel or the compiler: `partial`, `+native` and `native :=` anywhere, the
-   names in KERNEL, and `sorryAx` anywhere but the exact string literal "sorryAx". The rules
+   names in KERNEL, Lake's macros in LAKE_DECLARES, which declare an axiom or unsafe code under
+   other names, and `sorryAx` anywhere but the exact string literal "sorryAx". The rules
    before this scan stay: sorry, admit, native_decide, implemented_by, extern, unsafe in any
    case and as part of any name, and an axiom, after any attributes and modifiers.
 3. Attributes and options: every attribute but @[ext], written @[...] or with the attribute
@@ -39,9 +46,6 @@ Its exceptions, each narrower than the rule it leaves alone:
 - The exact string literal "sorryAx", which lean/JSG/Pilot/Calibration.lean uses as data. The
   scan reads text, so it can't tell that literal from a quote that ends one string and starts
   another; any declaration that uses sorryAx fails the axiom audit (lean/AxiomAudit.lean).
-- A heading's anchor in a permanent link to LibSpec on GitHub, such as ROADMAP.md#phase-2, in
-  https://github.com/marleymcwilliams/LibSpec/blob/<commit>/<path>#<anchor>. Such a link can't
-  be Lean code, and its path may not hold "-/", which could end a comment before the anchor.
 """
 import os
 import re
@@ -60,8 +64,10 @@ ID = "A-Za-z0-9_"
 
 
 def word(w):
-    """w, with no identifier character on either side."""
-    return r"(?<![%s])%s(?![%s])" % (ID, re.escape(w), ID)
+    """w, with no identifier character before it, nor after it unless w ends in a symbol, as
+    eval% does: Lean reads eval%1 as eval% 1."""
+    after = "(?![%s])" % ID if re.match("[%s]" % ID, w[-1]) else ""
+    return r"(?<![%s])%s%s" % (ID, re.escape(w), after)
 
 
 def starts(w):
@@ -83,6 +89,9 @@ RUNS_CODE = [
     "lrat_proof", "from_lrat", "polyrith",
     # Mathlib's dependencies': Qq's and ProofWidgets'
     "by_elabq", "run_tacq", "with_panel_widgets", "mk_rpc_widget%",
+    # Lake's: run_io runs an IO action, and eval_ver% evaluates a term, as v!"..." and require's
+    # version do through it. meta if, which evaluates its condition, has a rule of its own.
+    "run_io", "eval_ver%", "v!", "require",
 ]
 
 # Rule 2's names, each forbidden as part of any name.
@@ -90,8 +99,11 @@ KERNEL = ["ofReduceBool", "ofReduceNat", "reduceBool", "reduceNat", "trustCompil
           "skipKernelTC", "mkSorry", "setImplementedBy", "addDecl", "addAndCompile", "setEnv",
           "modifyEnv"]
 
-PERMALINK_ANCHOR = re.compile(r"https://github\.com/marleymcwilliams/LibSpec/blob/[0-9a-f]{40}/"
-                              r"(?:[A-Za-z0-9_./]|-(?!/))*(#[A-Za-z0-9_-]+)")
+# Lake's macros that declare what rule 2 forbids, under other names: hydrate_opaque_type an
+# unsafe def and an @[implemented_by] opaque, family_def an axiom, and the rest a family_def.
+LAKE_DECLARES = ["hydrate_opaque_type", "family_def", "data_type", "facet_data", "package_data",
+                 "module_data", "library_data", "custom_data"]
+
 SORRYAX_LITERAL = re.compile(r'(?<![%s"\\!#\'])"sorryAx"(?!")' % ID)
 
 
@@ -106,8 +118,50 @@ def blank_spans(text, spans):
     return "".join(out)
 
 
-def without_anchors(text):
-    return blank_spans(text, [m.span(1) for m in PERMALINK_ANCHOR.finditer(text)])
+def skip_trivia(text, i):
+    """The offset of the first character at or after i that Lean doesn't skip between tokens:
+    spaces and line feeds, line comments, and block comments, which nest."""
+    n = len(text)
+    while i < n:
+        if text[i].isspace():
+            i += 1
+        elif text.startswith("--", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/-", i):
+            depth, i = 1, i + 2
+            while i < n and depth:
+                if text.startswith("-/", i):
+                    depth, i = depth - 1, i + 2
+                elif text.startswith("/-", i):
+                    depth, i = depth + 1, i + 2
+                else:
+                    i += 1
+        else:
+            break
+    return i
+
+
+IMPORT, ALL, META, IF = (re.compile(word(w)) for w in ("import", "all", "meta", "if"))
+LAKE_MODULE = re.compile(r"\u00ab(?:lake|lakemain)\u00bb|(?:lake|lakemain)(?![%s'!?])" % ID, re.I)
+
+
+def lake_imports(text):
+    """The offset of each import of Lake, of a module under it, or of LakeMain."""
+    for m in IMPORT.finditer(text):
+        i = skip_trivia(text, m.end())
+        a = ALL.match(text, i)
+        if a:
+            i = skip_trivia(text, a.end())
+        if LAKE_MODULE.match(text, i):
+            yield m.start()
+
+
+def meta_ifs(text):
+    """The offset of each meta if."""
+    for m in META.finditer(text):
+        if IF.match(text, skip_trivia(text, m.end())):
+            yield m.start()
 
 
 def without_sorryax_literal(text):
@@ -122,21 +176,31 @@ def not_statements(path):
     return path != STATEMENTS
 
 
-# (rule, what it is, pattern, the files it applies to, how the text is prepared for it)
+# (rule, what it is, a function giving the offset of each match, the files it applies to, how
+# the text is prepared for it)
 RULES = []
 
 
+def offsets(regex):
+    """A function giving the offset of each of regex's matches in a text."""
+    return lambda text: (m.start() for m in regex.finditer(text))
+
+
 def rule(n, what, pattern, applies=everywhere, prepare=None, flags=0):
-    RULES.append((n, what, re.compile(pattern, flags), applies, prepare))
+    """pattern is a regular expression, or a function giving the offset of each match."""
+    find = pattern if callable(pattern) else offsets(re.compile(pattern, flags))
+    RULES.append((n, what, find, applies, prepare))
 
 
 for w in RUNS_CODE:
     rule(1, w + ", which runs code while Lean elaborates", word(w))
+rule(1, "an import of Lake, which brings its syntax", lake_imports)
+rule(1, "meta if, Lake's, which runs code while Lean elaborates", meta_ifs)
 rule(1, "a register_, declare_ or builtin_ command, which adds code that runs on import",
      r"(?<![%s])(?:register|declare|builtin)_[%s]*" % (ID, ID))
 rule(1, "a simproc, which runs code while Lean simplifies", "simproc")
 rule(1, "aesop, whose inline rules can run a definition while Lean elaborates", starts("aesop"))
-rule(1, "a # command", r"#[A-Za-z_]", prepare=without_anchors)
+rule(1, "a # command", r"#[A-Za-z_]")
 rule(1, "a config, oracle, preprocessors or discharger option, which Linarith compiles and runs",
      r"(?<![%s])(?:config|oracle|preprocessors|discharger)\s*:=" % ID)
 rule(2, "partial", word("partial"))
@@ -144,6 +208,8 @@ rule(2, "+native, native evaluation", r"\+native")
 rule(2, "native :=, native evaluation", r"(?<![%s])native\s*:=" % ID)
 for w in KERNEL:
     rule(2, w + ", a way around the kernel or the compiler", re.escape(w))
+for w in LAKE_DECLARES:
+    rule(2, w + ", Lake's, which declares an axiom or unsafe code", word(w))
 rule(2, "sorryAx, other than the string literal \"sorryAx\"", "sorryAx",
      prepare=without_sorryax_literal)
 rule(2, "sorry", word("sorry"), applies=not_statements)
@@ -294,10 +360,12 @@ def scan(path, text):
             add(o, 1, "in a generated file, " + what)
         if not problems:
             words = no_strings
-    for n, what, pattern, applies, prepare in RULES:
+    for n, what, find, applies, prepare in RULES:
         if applies(path):
-            for m in pattern.finditer(prepare(words) if prepare else words):
-                add(m.start(), n, what)
+            for o in find(prepare(words) if prepare else words):
+                add(o, n, what)
+    if path.rsplit("/", 1)[-1].lower() == "lakefile.lean":
+        add(0, 1, "a lakefile.lean, which Lake runs, and reads in place of lakefile.toml")
     if path == GATE:
         for o, what in gate_problems(text):
             add(o, 5, what)
@@ -305,11 +373,12 @@ def scan(path, text):
 
 
 def lean_files(root):
-    """lean/'s .lean files as git lists them, tracked, or untracked and not ignored, less
-    LEFT_OUT. Each is a path relative to root, with forward slashes."""
+    """lean/'s .lean files, the extension in any case, as git lists them, tracked, or untracked
+    and not ignored, less LEFT_OUT. Each is a path relative to root, with forward slashes."""
     out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--cached", "--others",
                           "--exclude-standard", "--", "lean"], capture_output=True, check=True)
-    paths = sorted({p for p in out.stdout.decode("utf-8").split("\0") if p.endswith(".lean")})
+    paths = sorted({p for p in out.stdout.decode("utf-8").split("\0")
+                    if p.lower().endswith(".lean")})
     return [p for p in paths
             if p not in LEFT_OUT and os.path.isfile(os.path.join(root, *p.split("/")))]
 
