@@ -31,7 +31,7 @@ Every manuscript's report is one of these.
 
 ## Every manuscript
 
-By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. Challenges counts the Comparator challenges on the family's docs page that cover it.
+By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. Challenges counts the Comparator challenges on the family's docs page. A page that links several papers doesn't map its challenges to them, so each paper counts them all.
 
 | Family | Manuscript | Challenges | Report |
 | --- | --- | --- | --- |
@@ -153,8 +153,8 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 | 054 | Irrational cubic fourfolds with geometric K3 categories | 0 | 2 |
 | 055 | A Gepner stability condition on every smooth quintic threefold | 0 | 2 |
 | 055 | Prescribed large-volume charges on threefolds with trivial canonical bundle | 0 | 2 |
-| 056 | Finite ordinary minimal model programs on compact Kähler fourfolds | 0 | 2 |
-| 056 | Finite ordinary minimal model programs on compact Kähler fourfolds | 0 | 2 |
+| 056 | Finite ordinary minimal model programs on compact Kähler fourfolds (`Finite-ordinary-minimal-model-programs-on-compact-Kahler-fourfolds-October-6-2026`) | 0 | 2 |
+| 056 | Finite ordinary minimal model programs on compact Kähler fourfolds (`Finite-ordinary-minimal-model-programs-on-compact-Kahler-fourfolds-September-24-2026`) | 0 | 2 |
 | 056 | Termination for projective log canonical fourfolds with rational boundary | 0 | 2 |
 | 056 | Termination of generalized log canonical flips on compact Kähler fourfolds | 0 | 2 |
 | 056 | Termination of generalized-canonical flips on compact Kähler fourfolds | 0 | 2 |
@@ -798,3 +798,9 @@ By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. 
 
 - `Incompressible-Box-Transport-and-Finite-Computation-October-6-2026`: its family's docs page links `Incompressible-Box-Transport-and-Finite-Computation-September-27-2026`, an earlier version with the same title, so the page's challenges count for the listed one. A named reviewer still has to check their statements against it.
 - `Taming-implies-compatibility-on-four-manifolds-October-6-2026`: its family's docs page links `Taming-implies-compatibility-on-four-manifolds-September-23-2026`, an earlier version with the same title, so the page's challenges count for the listed one. A named reviewer still has to check their statements against it.
+- `A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026`: its family's docs page links 2 papers and 4 challenges without mapping one to the other, so each challenge counts for this one. One that Comparator didn't accept may state another paper's result. A named reviewer records which part of this paper's claim each one states.
+- `An-atomic-certificate-for-triangular-lattice-universal-optimality-September-26-2026`: its family's docs page links 2 papers and 4 challenges without mapping one to the other, so each challenge counts for this one. One that Comparator didn't accept may state another paper's result. A named reviewer records which part of this paper's claim each one states.
+- `A-Cyclic-Polytabloid-Proof-of-Saxls-Conjecture-September-24-2026`: its family's docs page links 2 papers and 2 challenges without mapping one to the other, so each challenge counts for this one. One that Comparator didn't accept may state another paper's result. A named reviewer records which part of this paper's claim each one states.
+- `Universal-Tensor-Squares-for-Symmetric-Groups-September-24-2026`: its family's docs page links 2 papers and 2 challenges without mapping one to the other, so each challenge counts for this one. One that Comparator didn't accept may state another paper's result. A named reviewer records which part of this paper's claim each one states.
+- `Exact-Fourier-certificates-for-complex-Hadamard-matrices-of-order-six-September-24-2026`: its family's docs page links 2 papers and 2 challenges without mapping one to the other, so each challenge counts for this one. One that Comparator didn't accept may state another paper's result. A named reviewer records which part of this paper's claim each one states.
+- `The-maximum-number-of-mutually-unbiased-bases-in-dimension-six-September-24-2026`: its family's docs page links 2 papers and 2 challenges without mapping one to the other, so each challenge counts for this one. One that Comparator didn't accept may state another paper's result. A named reviewer records which part of this paper's claim each one states.
