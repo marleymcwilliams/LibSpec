@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
-# Build, forbidden-token scan, axiom audit, statements-unchanged check, CODEOWNERS check, archive
-# check, the pilot's Python tests and its Lean data, links, and word budgets.
+# The repository's checks. Every check that needs no build runs first: the forbidden-token scan,
+# the axiom audit's own check, the statements-unchanged check, the CODEOWNERS check, the archive
+# check, the pilot's Python tests and its Lean data, links, and word budgets. Then the build, and
+# the axiom audit. With --before-build it runs only the first group, so that CI runs them before
+# Lake builds anything: a build can run code that changes what the later steps run.
 # Runs locally (Git Bash on Windows) and in CI. Exits non-zero on any failure.
 set -euo pipefail
+
+before_build=0
+case "$*" in
+  "") ;;
+  --before-build) before_build=1 ;;
+  *) echo "usage: bash scripts/check.sh [--before-build]" >&2; exit 2 ;;
+esac
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 lean_dir="$root/lean"
@@ -10,54 +20,35 @@ fail=0
 
 step() { printf '\n== %s\n' "$1"; }
 
-step "Build"
-(cd "$lean_dir" && lake build)
+# What the scan reads and fails on, and its exceptions, are in scripts/lean_scan.py. Its tests,
+# scripts/test_lean_scan.py, run with the pilot's below. A text scan can't see every syntax, so
+# the axiom audit, after the build, checks the declarations themselves (lean/AxiomAudit.lean).
+step "Forbidden forms in every Lean file under lean/ but AxiomAudit.lean and ComparatorTargets.lean (scripts/lean_scan.py)"
+"${PYTHON:-python3}" -B "$root/scripts/lean_scan.py" "$root" || fail=1
 
-step "Forbidden tokens in Proofs, Lemmas, Tests, Harness and Pilot, and Gate.lean, and that check has teeth"
-dirs=()
-for d in Proofs Lemmas Tests Harness Pilot; do
-  if [ -d "$lean_dir/JSG/$d" ]; then dirs+=("$lean_dir/JSG/$d"); fi
-done
-# The harness's entry point sits beside the checks in lean/, outside those directories.
-if [ -f "$lean_dir/Gate.lean" ]; then dirs+=("$lean_dir/Gate.lean"); fi
-# An axiom may follow attributes and modifiers. implemented_by, extern and unsafe would let the
-# harness's compiled code differ from the definitions its theorems are about. The scan can't see
-# every syntax, so lean/AxiomAudit.lean also fails on any axiom a swept module declares.
-pattern='\bsorry\b|\badmit\b|native_decide|decide[[:space:]]+\+native|\bimplemented_by\b|\bextern\b|\bunsafe\b'
-pattern+='|^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|partial)[[:space:]]+)*axiom[[:space:]]'
-if grep -rnE --include='*.lean' "$pattern" "${dirs[@]}"; then
-  echo "FAIL: forbidden token found"
-  fail=1
-else
-  echo "ok"
-fi
-caught=0
-for line in 'axiom a : False' '  private axiom a : False' '@[simp] axiom a : False' \
-    '@[instance] protected noncomputable axiom a : False' 'unsafe def f : Nat := 0' \
-    '@[implemented_by g] def f : Nat := 0' '@[extern "f"] opaque f : Nat' \
-    'theorem t : True := sorry' 'example : 1 = 1 := by native_decide' \
-    'example : 1 = 1 := by decide  +native'; do
-  if printf '%s\n' "$line" | grep -qE "$pattern"; then caught=$((caught + 1)); else echo "FAIL: the scan misses: $line"; fi
-done
-for line in 'theorem t : True := trivial' '-- it permits an axiom beyond the three' 'def axiomatic : Nat := 1'; do
-  if printf '%s\n' "$line" | grep -qE "$pattern"; then echo "FAIL: the scan flags a clean line: $line"; caught=-99; fi
-done
-if [ "$caught" -eq 10 ]; then echo "ok: the scan catches each of 10 forbidden lines and passes 3 clean ones"; else fail=1; fi
-
-# audit_ok <output> <by-name lines>: fails on an axiom other than the three, and unless the output
-# has one axiom line for each declaration the sweep counted, plus the by-name #print axioms lines,
-# so that output with no such lines can't pass.
+# audit_ok <output> <by-name lines>: fails on an axiom other than the three, in a declaration's own
+# line or in the line for the rest; unless the output has one axiom line for each declaration the
+# sweep counted, plus the by-name #print axioms lines; and unless it has the line for the rest
+# and the line for compiled code. So output without them can't pass.
 audit_ok() {
   local joined bad counts n want
-  # Join wrapped lines, then pull out every axiom named in a "depends on axioms: [...]" list.
+  # Join wrapped lines, then pull out every axiom named in an axiom list.
   joined="$(printf '%s\n' "$1" | tr '\n' ' ')"
   bad="$(printf '%s\n' "$joined" \
-    | grep -oE 'depends on axioms: \[[^]]*\]' \
-    | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed -E 's/^ +| +$//g' \
+    | grep -oE 'depends on axioms: \[[^]]*\]|depend on these axioms together: \[[^]]*\]' \
+    | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed -E 's/^ +| +$//g' | grep -v '^$' \
     | grep -vxE 'propext|Classical\.choice|Quot\.sound' | sort -u || true)"
   if [ -n "$bad" ]; then
     echo "FAIL: disallowed axioms:"
     printf '  %s\n' $bad
+    return 1
+  fi
+  if ! printf '%s\n' "$joined" | grep -qE 'axiom audit: [0-9]+ more declarations, internal names included, depend on these axioms together: \['; then
+    echo "FAIL: the audit didn't audit the declarations without a line of their own"
+    return 1
+  fi
+  if ! printf '%s\n' "$joined" | grep -qE 'axiom audit: none of the [0-9]+ declarations is unsafe or partial, has @\[implemented_by\] or @\[extern\], or runs on import'; then
+    echo "FAIL: the audit didn't check how the declarations are compiled"
     return 1
   fi
   counts="$(printf '%s\n' "$joined" \
@@ -75,24 +66,20 @@ audit_ok() {
   echo "ok: $n declarations, each depending on no axiom beyond propext, Classical.choice and Quot.sound"
 }
 
-step "Axiom audit (lean/AxiomAudit.lean), and that check has teeth"
-by_name="$(grep -c '^#print axioms ' "$lean_dir/AxiomAudit.lean" || true)"
-if out="$(cd "$lean_dir" && lake env lean AxiomAudit.lean 2>&1)"; then
-  printf '%s\n' "$out"
-  audit_ok "$out" "$by_name" || fail=1
-else
-  printf '%s\n' "$out"
-  echo "FAIL: AxiomAudit.lean did not compile"
-  fail=1
-fi
+step "The axiom audit's check of its output (audit_ok) has teeth; the audit runs after the build"
 sample="'JSG.a' depends on axioms: [propext]
 'JSG.b' does not depend on any axioms
+axiom audit: 3 more declarations, internal names included, depend on these axioms together: [propext, Quot.sound]
+axiom audit: none of the 5 declarations is unsafe or partial, has @[implemented_by] or @[extern], or runs on import
 axiom audit: 1 theorems and 0 definitions in 1 modules"
 if audit_ok "$sample" 1 > /dev/null &&
   ! audit_ok "" 0 > /dev/null &&
   ! audit_ok "$(printf '%s\n' "$sample" | sed 1d)" 1 > /dev/null &&
-  ! audit_ok "${sample/\[propext\]/[propext, sorryAx]}" 1 > /dev/null; then
-  echo "ok: the audit's check passes a full sample, and fails on no output, a missing line and sorryAx"
+  ! audit_ok "${sample/\[propext\]/[propext, sorryAx]}" 1 > /dev/null &&
+  ! audit_ok "${sample/together: \[propext/together: [sorryAx, propext}" 1 > /dev/null &&
+  ! audit_ok "$(printf '%s\n' "$sample" | grep -v 'more declarations')" 1 > /dev/null &&
+  ! audit_ok "$(printf '%s\n' "$sample" | grep -v 'none of the')" 1 > /dev/null; then
+  echo "ok: the audit's check passes a full sample, and fails on no output, a missing line, sorryAx in a declaration's line or the rest's, and no line for the rest or for compiled code"
 else
   echo "FAIL: the audit's check passed a bad sample or failed a good one"
   fail=1
@@ -178,11 +165,12 @@ step "No archive/, and SirusSC's files in fixtures/sirusc/ as at v1.1 (scripts/a
 bash "$root/scripts/archive-check.sh" || fail=1
 bash "$root/scripts/test-archive-check.sh" || fail=1
 
-# The pilot's Python, on synthetic input and with no network. The reading lists' and the results
-# collector's tests also run in the shard workflow's self-test, but that runs only when started by
-# hand or on a pull request that changes a path the workflow lists, and never on main.
-step "The pilot's Python: the collectors' metamorphic tests (scripts/test_collect.py), the reading lists' and the results collector's rules, and the tree check's"
-for t in test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
+# The token scan's tests and the pilot's Python, on synthetic input and with no network. The
+# reading lists' and the results collector's tests also run in the shard workflow's self-test, but
+# that runs only when started by hand or on a pull request that changes a path the workflow
+# lists, and never on main.
+step "The Python tests: the token scan's (scripts/test_lean_scan.py), the collectors' metamorphic tests (scripts/test_collect.py), the reading lists' and the results collector's rules, and the tree check's"
+for t in test_lean_scan.py test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
   "${PYTHON:-python3}" -B "$root/scripts/$t" || fail=1
 done
 
@@ -253,6 +241,26 @@ if budget "$n" CLAUDE.md "$root/CLAUDE.md" > /dev/null &&
   echo "ok: a budget of CLAUDE.md's $n words passes it, and one of $((n - 1)) fails it"
 else
   echo "FAIL: a word budget doesn't pass at its limit, or doesn't fail one word below it"
+  fail=1
+fi
+
+if [ "$before_build" -eq 1 ]; then
+  echo
+  if [ "$fail" -ne 0 ]; then echo "check.sh --before-build: FAILED"; else echo "check.sh --before-build: passed"; fi
+  exit "$fail"
+fi
+
+step "Build"
+(cd "$lean_dir" && lake build)
+
+step "Axiom audit (lean/AxiomAudit.lean)"
+by_name="$(grep -c '^#print axioms ' "$lean_dir/AxiomAudit.lean" || true)"
+if out="$(cd "$lean_dir" && lake env lean AxiomAudit.lean 2>&1)"; then
+  printf '%s\n' "$out"
+  audit_ok "$out" "$by_name" || fail=1
+else
+  printf '%s\n' "$out"
+  echo "FAIL: AxiomAudit.lean did not compile"
   fail=1
 fi
 

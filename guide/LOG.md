@@ -6,6 +6,12 @@ The log restarted on 2026-11-28. Every earlier entry is in the log as it stood a
 
 ## 2026-12-02
 
+### The checks read the Lean before it's built, and the audit reaches every declaration (#154)
+
+- **Decided:** the checks that need no build run before `lake build`, a scan reads all of `lean/` for code that runs while it builds, and the axiom audit sweeps every module under `JSG/`, every declaration, and how each is compiled.
+- **Why:** an outside review's red team, of `752b6ba`, found ways for a change to LibSpec's Lean to pass every automated check, so that review alone stopped them.
+- **To undo:** dropping any part weakens a check, so queue it in `guide/QUEUE.md` first.
+
 ### The pilot's collectors stop where they used to guess (#153)
 
 - **Decided:** a challenge both accepted and rejected stops the pipeline, where the first result counted; a challenge naming no theorem is refused; `pilot/collect.py` stops on a withdrawal or link it can't read exactly; and a definition a challenge leaves to the solution is recorded.
