@@ -114,7 +114,7 @@ structure ChallengeFacts where
 structure Raw where
   /-- The date of its withdrawal notice, if it has one. -/
   withdrawnOn : Option String
-  /-- The challenges on its family's docs page that cover it. -/
+  /-- The challenges on its family's docs page, all of them for each paper the page links. -/
   challenges : List ChallengeFacts
   /-- The named reviewer who confirmed that its challenges state its top-line claim. -/
   fidelityBy : Option String

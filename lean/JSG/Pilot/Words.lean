@@ -96,14 +96,32 @@ def catalogueReport : String :=
     else some s!"| `{a.name}` | {whys.length} | {"; ".intercalate counts} |"
   let reportList := reports.mapIdx fun i (w, k) => s!"{i + 1}. **{manuscripts k}:** {w}"
   let key (m : Fin Catalogue.size) : String := (Catalogue.family m).getD "" ++ " " ++ name m
-  let rows := (ms.mergeSort fun a b => !decide (key b < key a)).map fun m =>
-    s!"| {(Catalogue.family m).getD "—"} | {name m} | {(R.raw m).challenges.length} | " ++
+  let sorted := ms.mergeSort fun a b => !decide (key b < key a)
+  let keys := ms.map key
+  let cell (m : Fin Catalogue.size) : String :=
+    let k := key m
+    if 1 < (keys.filter (· == k)).length then s!"{name m} (`{Catalogue.folder m}`)"
+    else name m
+  let rows := sorted.map fun m =>
+    s!"| {(Catalogue.family m).getD "—"} | {cell m} | {(R.raw m).challenges.length} | " ++
       s!"{number m} |"
   let earlier := Catalogue.earlierVersions.map fun (f, ls) => s!"| {f} | {", ".intercalate ls} |"
   let links := Catalogue.docsLinks.map fun (f, e) =>
     s!"- `{f}`: its family's docs page links `{e}`, an earlier version with the same title, " ++
       "so the page's challenges count for the listed one. A named reviewer still has to " ++
       "check their statements against it."
+  let papers (m : Fin Catalogue.size) : ℕ :=
+    (ms.filter fun p => decide (Catalogue.family p = Catalogue.family m) &&
+      !(R.raw p).challenges.isEmpty).length
+  let shared := sorted.filterMap fun m =>
+    let r := R.raw m
+    if 2 ≤ r.challenges.length ∧ (r.formal = .unknown ∨ r.formal = .rejected) ∧ 1 < papers m then
+      some (s!"- `{Catalogue.folder m}`: its family's docs page links {papers m} papers and " ++
+        s!"{r.challenges.length} challenges without mapping one to the other, so each " ++
+        "challenge counts for this one. One that Comparator didn't accept may state another " ++
+        "paper's result. A named reviewer records which part of this paper's claim each one " ++
+        "states.")
+    else none
   let listed := Catalogue.size - Catalogue.withdrawn.length
   "\n".intercalate (
     ["# The pilot's report on the release", "",
@@ -121,13 +139,14 @@ def catalogueReport : String :=
       reportList ++
     ["", "## Every manuscript", "",
      "By family. The withdrawn ones, which `CONTENTS.md` no longer lists, come first. " ++
-       "Challenges counts the Comparator challenges on the family's docs page that cover it.",
+       "Challenges counts the Comparator challenges on the family's docs page. A page that " ++
+       "links several papers doesn't map its challenges to them, so each paper counts them all.",
      "",
      "| Family | Manuscript | Challenges | Report |", "| --- | --- | --- | --- |"] ++ rows ++
     ["", "## Not graded", "",
      s!"{Catalogue.earlierVersions.length} folders under `preprints/` are earlier versions of " ++
        "listed manuscripts: the same title, with an earlier date. They aren't graded.", "",
      "| Earlier version | Listed as |", "| --- | --- |"] ++ earlier ++
-    ["", "## Notes", ""] ++ links) ++ "\n"
+    ["", "## Notes", ""] ++ links ++ shared) ++ "\n"
 
 end JSG.Pilot

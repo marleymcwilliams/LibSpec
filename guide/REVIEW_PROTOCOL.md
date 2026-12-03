@@ -56,7 +56,7 @@ So a challenge that states only part of the claim, or a companion result, is nev
 
 - **The reviewer's GitHub login.** It must be on the list of named reviewers above.
 - **The date.** The release keeps changing, so a review is dated, as every other result in the pilot is.
-- **The manuscript and the commit:** the manuscript's folder under `preprints/`, and the release's commit the reviewer read, `7ef5c0c` for v1.1 and v1.2. A docs page doesn't say which of its challenges covers which of its papers, so the folder says which paper's claim the verdict is about. Families 342 and 376 link an earlier version of a listed manuscript, and the review is against the listed one. A verdict holds for the statements at that commit only.
+- **The manuscript and the commit:** the manuscript's folder under `preprints/`, and the release's commit the reviewer read, `7ef5c0c` for v1.1 and v1.2. A docs page doesn't map its challenges to its papers, so the folder says which paper's claim the verdict is about. Families 342 and 376 link an earlier version of a listed manuscript, and the review is against the listed one. A verdict holds for the statements at that commit only.
 - **Each challenge linked to the manuscript, with the part of the claim it states,** or "a companion result" if it states something beside the claim.
 - **The non-Mathlib definitions read,** by name. That shows the third reading step was done, and lets a second reviewer see what the first one covered.
 - **How long the review took.** Step 4 measures the cost of a review from it.
