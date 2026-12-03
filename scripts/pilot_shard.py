@@ -6,7 +6,7 @@ usage: python3 scripts/pilot_shard.py challenges PLAN SHARD
        python3 scripts/pilot_shard.py config RELEASE_LEAN_DIR CHALLENGE OUT.json
        python3 scripts/pilot_shard.py leanpath RELEASE_LEAN_DIR TRUSTED_DIR TOOLCHAIN_LIB
        python3 scripts/pilot_shard.py resolution TRUSTED_DIR TOOLCHAIN_LIB RESOLVER
-       python3 scripts/pilot_shard.py classify LOG EXIT_FILE ELAPSED CAP FULL_CAP FIRST UNIT_FILE
+       python3 scripts/pilot_shard.py classify VERDICT CONFIG EXIT_FILE ELAPSED CAP FULL_CAP FIRST UNIT_FILE
        python3 scripts/pilot_shard.py unit UNIT_FILE
        python3 scripts/pilot_shard.py swap-line UNIT_FILE SWAP_MAX
        python3 scripts/pilot_shard.py unit-out-of-memory UNIT_FILE
@@ -16,19 +16,15 @@ usage: python3 scripts/pilot_shard.py challenges PLAN SHARD
 
 A shard is a name from pilot/data/shard-plan.json, or solo-<Challenge> for one challenge rerun in
 a job of its own. A result is one of:
-- accepted: Comparator exited 0, after its success line;
-- rejected: Comparator exited 1 on one of its own rejections, a mismatched statement or
-  constant, a disallowed axiom, or the refusal of Lean's kernel. The release's builds print
-  into Comparator's log, so a failed build or export is a buildError whatever lines come
-  before it. Comparator's own rejection must be the log's last exception, at the start of a
-  line. It and Lean's kernel lines count only after Comparator's last "Exporting" line, so
-  never in a log without one;
+- accepted: Comparator exited 0, and its verdict says both kernels accepted;
+- rejected: Comparator exited 1, and its verdict says it rejected the solution: a mismatched
+  statement or constant, a disallowed axiom, or the refusal of Lean's kernel;
 - kernelsDisagree: nanoda failed while Lean's kernel accepted, and nanoda wasn't killed by
   SIGKILL. It stays unknown, and is flagged;
 - outOfMemory: the memory limit stopped it. systemd's result for its unit is oom-kill, or the
   kernel counted an OOM kill in the unit's cgroup. It stays unknown;
-- buildError: anything else that stopped it, such as a failed build or export, a crash, or a
-  kill by a signal, nanoda's included;
+- buildError: anything else that stopped it, such as a failed build or export, a crash, a kill
+  by a signal, nanoda's included, Lean's kernel running out of a resource, or no verdict to grade;
 - tooLarge: it timed out as the first challenge in its job, or with the full cap, 5 hours unless
   the run raised it ("too large to check yet", at the capSeconds its result records);
 - cutOff: it timed out with less than the full cap, after other challenges in its job, so it
@@ -38,13 +34,19 @@ Only a rejection is evidence that fails. Running out of memory, build errors and
 unknown. How each unit ended comes from scripts/pilot-unit-end.sh, in systemd's and the kernel's
 words, never the release's.
 
+Comparator's verdict is a JSON file it writes outside the sandbox, once its sandboxed children have
+exited (the patch in scripts/build-comparator-tools.sh). The release's builds print into
+Comparator's log, so the log is never read: a result comes from the verdict, the exit status the
+shell around Comparator records, and systemd's record of the unit. A verdict counts only if it
+names the config's modules and its fields hold together.
+
 The sampler watches a running unit from outside the sandbox, through its cgroup. A process in the
 unit can rename itself, so it could distort the counts, but all that's ever printed is numbers.
 
 nanoda reports a refusal by panicking, as it does an internal error, so its exit code can't
 tell the two apart, and a refusal counts only when Lean's kernel refuses too. Exit 137 is
 128 + SIGKILL, as Lean's wait reports a signal. With no OOM kill in the unit, that's a build
-error.
+error. So is Lean's kernel running out of stack or memory, which refuses nothing.
 """
 import json
 import os
@@ -56,20 +58,12 @@ NAME = re.compile(r"^[A-Za-z0-9_]+$")
 SHARD = re.compile(r"^[A-Za-z0-9_-]+$")
 KEEP = ("challenge_module", "solution_module", "theorem_names", "definition_names",
         "permitted_axioms")
-# Comparator's own rejections: Comparator/Compare.lean and Comparator/Axioms.lean at v4.34.0.
-REJECTIONS = (
-    "Const not found in challenge", "Const not found in solution",
-    "Constant not found in solution", "Const does not match between challenge and target",
-    "Challenge and solution constant kind don't match",
-    "Challenge and solution theorem statement do not match",
-    "Challenge constant is not a definition", "Solution constant is not a definition",
-    "Solution constant is not a theorem", "Illegal axiom detected",
-)
-LEAN_KERNEL = "Running Lean default kernel on solution."
-LEAN_REFUSALS = ("Lean default kernel rejects the solution",
-                 "Quotient post-check rejects the solution")
-LEAN_ACCEPTS = "Lean default kernel accepts the solution"
-EXPORTING = "Exporting "
+# Comparator's verdict, as the patch in scripts/build-comparator-tools.sh writes it.
+VERDICT_KEYS = {"version", "challenge_module", "solution_module", "outcome", "stage",
+                "lean_kernel", "external_kernels"}
+BUILD_STAGES = ("build_challenge", "export_challenge", "build_solution", "export_solution", "parse")
+REJECTED_AT = {"compare": "a mismatched statement or constant", "axioms": "a disallowed axiom",
+               "kernels": "Lean's kernel refused the solution"}
 CORE = ("Init", "Std", "Lean", "Lake")
 UNIT_END = re.compile(r"result=(\S+) code=(\S+) status=(\S+) peak_bytes=(\d+|-) oom_kills=(\d+|-)"
                       r" swap_peak_bytes=(\d+|-)")
@@ -284,29 +278,92 @@ def sample_line(path):
     return line if SAMPLE.match(line) else "not recorded"
 
 
-def lean_kernel_line(text):
-    """Where the log's last line from Lean's kernel run starts, or -1. Comparator's sandboxed
-    builds print into the same log, so the release can print any line there. A kernel line
-    counts only after Comparator's last "Exporting" line, so never in a log without one:
-    Comparator exports the solution after building it, and runs Lean's kernel after that."""
-    e = text.rfind("\n" + EXPORTING)
-    j = text.rfind("\n" + LEAN_KERNEL)
-    return j if 0 <= e < j else -1
+def kernel_run_ok(k):
+    """Whether an external kernel's run in a verdict is in the patch's form: accepted with exit 0,
+    exited with another code, or an error with none."""
+    if not isinstance(k, dict) or not isinstance(k.get("name"), str):
+        return False
+    if k.get("status") == "error":
+        return set(k) == {"name", "status"}
+    code = k.get("exit_code")
+    return (set(k) == {"name", "status", "exit_code"} and k["status"] in ("accepted", "exited")
+            and type(code) is int and (code == 0) == (k["status"] == "accepted"))
 
 
-def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
-    """(status, detail). The detail is LibSpec's own words, systemd's and the kernel's, never the
-    release's. A unit the memory limit stopped is outOfMemory unless Comparator had already
-    finished and accepted: both kernels' acceptance stands, and nothing else can be evidence once
-    the kernel has killed part of the run."""
+def kernels_outcome(lean, kernels):
+    """Comparator's outcome once the kernels have run, by the patch's rule. Only Lean's kernel can
+    refuse; nanoda failing alone is a disagreement, and a run of it that was killed or couldn't
+    start refused nothing, nor did Lean's kernel running out of a resource."""
+    if lean == "rejected":
+        return "rejected"
+    if lean == "resource":
+        return "kernel_error"
+    if all(k["status"] == "accepted" for k in kernels):
+        return "accepted"
+    if any(k["status"] == "error" or k["exit_code"] == 137 for k in kernels):
+        return "kernel_error"
+    return "kernels_disagree"
+
+
+def verdict(path, config):
+    """(Comparator's verdict, None), or (None, why there's none to grade). Nothing the release
+    builds can write the file, but it counts only if it's for this challenge's modules, with
+    nanoda run, as every pilot config enables it, and its fields hold together."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            v = json.load(f)
+    except FileNotFoundError:
+        return None, "left no verdict"
+    except (OSError, ValueError):
+        return None, "left a verdict that isn't JSON"
+    cfg = json.load(open(config, encoding="utf-8"))
+    if not (isinstance(v, dict) and set(v) == VERDICT_KEYS and type(v["version"]) is int
+            and v["version"] == 1):
+        return None, "left a verdict in a form this script doesn't know"
+    modules = [cfg["challenge_module"], cfg["solution_module"]]
+    if [v["challenge_module"], v["solution_module"]] != modules:
+        return None, "left a verdict for other modules"
+    kernels, stage, lean = v["external_kernels"], v["stage"], v["lean_kernel"]
+    if not (isinstance(kernels, list) and all(kernel_run_ok(k) for k in kernels)):
+        return None, "left a verdict with kernel runs this script doesn't know"
+    if stage in BUILD_STAGES:
+        ok = v["outcome"] == "build_error" and lean == "not_run" and not kernels
+    elif stage in ("compare", "axioms"):
+        ok = v["outcome"] == "rejected" and lean == "not_run" and not kernels
+    elif stage in ("kernels", "complete"):
+        ok = (lean in ("accepted", "rejected", "resource")
+              and [k["name"] for k in kernels] == ["nanoda"]
+              and v["outcome"] == kernels_outcome(lean, kernels)
+              and (stage == "complete") == (v["outcome"] == "accepted"))
+    else:
+        ok = False
+    if not ok:
+        return None, "left a verdict whose fields don't hold together"
+    return v, None
+
+
+def verdict_words(v):
+    """A checked verdict's fields, for a result's detail: fixed words, and nanoda's exit code."""
+    runs = "".join(f", {k['name']} {k['status']}"
+                   + (f" {k['exit_code']}" if k["status"] == "exited" else "")
+                   for k in v["external_kernels"])
+    return f"verdict {v['outcome']} at {v['stage']}, Lean's kernel {v['lean_kernel']}{runs}"
+
+
+def classify(verdict_file, config, exit_file, elapsed, cap, full_cap, first, unit_file):
+    """(status, detail). The detail is LibSpec's own words, the verdict's fixed ones, systemd's
+    and the kernel's, never the release's. A unit the memory limit stopped is outOfMemory unless
+    Comparator had already finished and accepted: both kernels' acceptance stands, and nothing
+    else can be evidence once the kernel has killed part of the run."""
     elapsed, cap, full_cap, first = int(elapsed), int(cap), int(full_cap), first == "1"
-    text = open(log, encoding="utf-8", errors="replace").read()
     code = None
     if os.path.exists(exit_file):
         raw = open(exit_file).read().strip()
         code = int(raw) if re.fullmatch(r"-?\d+", raw) else None
-    if code == 0 and "Your solution is okay!" in text:
-        return "accepted", "Comparator's success line, and exit 0"
+    v, missing = verdict(verdict_file, config)
+    basis = f"{verdict_words(v)}; exit {code}" if v else ""
+    if code == 0 and v and v["outcome"] == "accepted":
+        return "accepted", f"Lean's kernel and nanoda accepted ({basis})"
     end = unit_end(unit_file)
     if out_of_memory(end):
         return "outOfMemory", f"the memory limit stopped its unit: {unit_line(unit_file)}"
@@ -319,28 +376,26 @@ def classify(log, exit_file, elapsed, cap, full_cap, first, unit_file):
     if code is None:
         # The wrapper's unit stopped before the shell around Comparator could record its exit.
         return "buildError", f"the wrapper's unit stopped early: {unit_line(unit_file)}"
-    if code != 1:
+    if code not in (0, 1):
         return "buildError", f"Comparator exited with {code}, a crash or a signal"
-    i = text.rfind("uncaught exception: ")
-    message = text[i + len("uncaught exception: "):].strip() if i >= 0 else ""
-    # First, so that no line the release's build printed can turn a failed build into a rejection.
-    if message.startswith("Child exited with"):
-        return "buildError", "a sandboxed build or export failed"
-    # Comparator compares only after its exports, and its exception starts a line.
-    e = text.rfind("\n" + EXPORTING)
-    if 0 <= e < i and text[i - 1] == "\n" and message.startswith(REJECTIONS):
-        return "rejected", "one of Comparator's own rejections: a mismatch or an axiom"
-    j = lean_kernel_line(text)
-    if j >= 0 and any(r in text[j:] for r in LEAN_REFUSALS):
-        return "rejected", "Lean's kernel refused the solution"
-    m = re.match(r"nanoda exited with (-?\d+)\s*$", message)
-    if m:
-        if m.group(1) == "137":
-            return "buildError", "nanoda was killed by SIGKILL, with no OOM kill in its unit"
-        if j >= 0 and LEAN_ACCEPTS in text[j:]:
-            return "kernelsDisagree", f"nanoda exited with {m.group(1)} while Lean's kernel accepted"
-        return "buildError", f"nanoda exited with {m.group(1)}, and Lean's kernel didn't accept"
-    return "buildError", "Comparator stopped before comparing"
+    if v is None:
+        return "buildError", f"Comparator exited with {code}, and {missing}"
+    if code == 0 or v["outcome"] == "accepted":
+        return "buildError", f"Comparator's exit and its verdict disagree ({basis})"
+    if v["outcome"] == "rejected":
+        return "rejected", f"{REJECTED_AT[v['stage']]} ({basis})"
+    if v["outcome"] == "kernels_disagree":
+        ret = next(k["exit_code"] for k in v["external_kernels"] if k["status"] == "exited")
+        return "kernelsDisagree", f"nanoda exited with {ret} while Lean's kernel accepted ({basis})"
+    if v["outcome"] == "kernel_error":
+        if v["lean_kernel"] == "resource":
+            return "buildError", f"Lean's kernel ran out of a resource, which refuses nothing ({basis})"
+        if any(k["status"] == "error" for k in v["external_kernels"]):
+            return "buildError", f"nanoda couldn't be run ({basis})"
+        return "buildError", f"nanoda was killed by SIGKILL, with no OOM kill in its unit ({basis})"
+    if v["stage"] == "parse":
+        return "buildError", f"Comparator couldn't read an export ({basis})"
+    return "buildError", f"a sandboxed build or export failed ({basis})"
 
 
 def results(tsv, shard, out, swap_max="0"):

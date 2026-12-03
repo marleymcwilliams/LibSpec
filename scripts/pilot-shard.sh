@@ -17,7 +17,8 @@
 # resolution must still find every trusted root in its trusted copy (scripts/pilot_resolve.lean).
 #
 # Before the first challenge it proves that the wrapper's memory limit and Comparator's
-# sandbox are in force (scripts/sandbox-check.sh), and stops otherwise.
+# sandbox are in force (scripts/sandbox-check.sh), the sandbox keeping builds out of the directory
+# where Comparator writes its verdicts, and stops otherwise.
 #
 # Each challenge is capped at the full cap, or at what is left of the job's time if that is less.
 # The full cap is 5 hours unless PILOT_FULL_CAP sets it (the workflow's cap_seconds input). A
@@ -39,6 +40,11 @@
 # the setting of LEAN_NUM_THREADS, the most Lean processes at once, the largest one's memory, and
 # nanoda's and the whole unit's anonymous memory. It holds numbers only, nothing of the release's.
 # PILOT_LEAN_THREADS sets LEAN_NUM_THREADS for the challenges; left empty, Lean chooses.
+#
+# Each challenge's result comes from Comparator's verdict, a file it writes outside the sandbox
+# once its sandboxed children have exited (COMPARATOR_VERDICT_FILE, our patch in
+# scripts/build-comparator-tools.sh), from its exit status, which the shell around it records,
+# and from systemd's record of its unit. Never from its log, into which the release's builds print.
 #
 # Nothing of the release's is printed unmarked: Comparator's output is prefixed line by line,
 # and names from the release's config are printed with repr. The unmarked "result:" lines are
@@ -196,7 +202,7 @@ if [ "$swap_max" != 0 ]; then
 fi
 
 step "The sandbox is in force"
-in_wrapper bash "$root/scripts/sandbox-check.sh" "$lean_dir" ${frozen[@]+"${frozen[@]}"}
+in_wrapper bash "$root/scripts/sandbox-check.sh" --verdicts "$out/logs" "$lean_dir" ${frozen[@]+"${frozen[@]}"}
 
 step "The exports resolve the trusted copies"
 resolved
@@ -221,20 +227,22 @@ for c in "${challenges[@]}"; do
   unit_file="$out/logs/$c.unit"
   sample_file="$out/logs/$c.sample"
   cgroup_file="$out/logs/$c.cgroup"
-  rm -f "$exit_file" "$unit_file" "$sample_file" "$cgroup_file"
+  verdict_file="$out/logs/$c.verdict.json"
+  rm -f "$exit_file" "$unit_file" "$sample_file" "$cgroup_file" "$verdict_file" "$verdict_file.tmp"
   # Not through helper: that's a function, so $! would be a subshell, and the kill would miss python3.
   python3 "$root/scripts/pilot_shard.py" sample "$cgroup_file" "$sample_file" "$sample_seconds" "${lean_threads:-default}" > /dev/null 2>&1 &
   sampler=$!
   t0=$(date +%s)
-  # The shell around Comparator records its exit status, outside the sandbox, where nothing
-  # the release builds can write. A unit stopped at its cap or by the memory limit leaves none.
+  # The shell around Comparator records its exit status, and Comparator writes its verdict,
+  # outside the sandbox, where nothing the release builds can write. A unit stopped at its cap or
+  # by the memory limit leaves no exit status.
   UNIT_END="$unit_file" MAX_SECONDS=$cap SWAP="$swap_max" in_wrapper bash -c \
-    'cut -d: -f3 /proc/self/cgroup > "$4"; comparator "$1" > "$2" 2>&1; echo "$?" > "$3"' \
-    pilot-shard "$config" "$log" "$exit_file" "$cgroup_file" || true
+    'cut -d: -f3 /proc/self/cgroup > "$4"; COMPARATOR_VERDICT_FILE="$5" comparator "$1" > "$2" 2>&1; echo "$?" > "$3"' \
+    pilot-shard "$config" "$log" "$exit_file" "$cgroup_file" "$verdict_file" || true
   t1=$(date +%s)
   kill "$sampler" 2> /dev/null || true
   wait "$sampler" 2> /dev/null || true
-  res="$(helper classify "$log" "$exit_file" "$((t1 - t0))" "$cap" "$full_cap" "$first" "$unit_file")"
+  res="$(helper classify "$verdict_file" "$config" "$exit_file" "$((t1 - t0))" "$cap" "$full_cap" "$first" "$unit_file")"
   status="${res%%$'\t'*}"
   detail="${res#*$'\t'}"
   # The release's output, marked on every line, so no line of it can pass for ours.

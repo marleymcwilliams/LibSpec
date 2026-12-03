@@ -4,6 +4,14 @@ Reversible decisions Claude Code made without asking (CLAUDE.md, "When to ask th
 
 The log restarted on 2026-11-28. Every earlier entry is in the log as it stood at `3b481d5` ([on GitHub](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/LOG.md)); offline, `git show 3b481d5e951bb30300195598e9dada5a753ab61c:guide/LOG.md`.
 
+## 2026-12-03
+
+### Results come from Comparator's verdict file, not its log (#156)
+
+- **Decided:** results come from a verdict Comparator writes outside the sandbox, never its log; Lean's kernel out of stack is a build error.
+- **Why:** an outside review of `752b6ba` found that a build's line in the log could turn an unknown into a rejection.
+- **To undo:** it weakens a check, so queue it in `guide/QUEUE.md` first.
+
 ## 2026-12-02
 
 ### The checks read the Lean before it's built, and the audit reaches every declaration (#154)

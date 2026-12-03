@@ -8,12 +8,19 @@
 # - a write inside PROJECT_DIR/.lake to work;
 # - a write outside it, in PROJECT_DIR and in $HOME, to fail;
 # - for each FROZEN_DIR, creating a file in it and changing a file in it to fail;
+# - with --verdicts, the same in VERDICTS_DIR, where Comparator writes its verdicts
+#   (scripts/pilot-shard.sh);
 # - LEAN_NUM_THREADS, if it's set, to reach a sandboxed command.
 # It exits 1 otherwise. Run it inside the systemd-run wrapper, as Comparator runs.
 #
-# usage: bash scripts/sandbox-check.sh PROJECT_DIR [FROZEN_DIR...]
+# usage: bash scripts/sandbox-check.sh [--verdicts VERDICTS_DIR] PROJECT_DIR [FROZEN_DIR...]
 set -euo pipefail
 
+verdicts=""
+if [ "${1:-}" = --verdicts ]; then
+  verdicts="$(cd "$2" && pwd)"
+  shift 2
+fi
 project="$(cd "$1" && pwd)"
 shift
 prefix="$(cd "$project" && lean --print-prefix)"
@@ -45,11 +52,19 @@ if [ -n "${LEAN_NUM_THREADS:-}" ]; then
   echo "ok: inside landrun, LEAN_NUM_THREADS is $LEAN_NUM_THREADS"
 fi
 
+# unwritable <dir> <what>: creating a file in dir, and changing its first file, must fail.
+unwritable() {
+  local new="$1/.sandbox-probe-$$" old
+  if writes "$new"; then rm -f "$new"; fail "a sandboxed write created a file in $2: $1"; fi
+  old="$(find "$1" -type f | sed -n 1p)"
+  if [ -n "$old" ] && writes "$old"; then fail "a sandboxed write changed a file in $2: $1"; fi
+}
 for d in "$@"; do
   [ -d "$d" ] || fail "no such directory to check: $d"
-  new="$d/.sandbox-probe-$$"
-  if writes "$new"; then fail "a sandboxed write created a file in a frozen directory: $d"; fi
-  old="$(find "$d" -type f | sed -n 1p)"
-  if [ -n "$old" ] && writes "$old"; then fail "a sandboxed write changed a frozen file in $d"; fi
+  unwritable "$d" "a frozen directory"
 done
 [ "$#" -eq 0 ] || echo "ok: inside landrun, writes into the $# frozen build directories fail"
+if [ -n "$verdicts" ]; then
+  unwritable "$verdicts" "the verdicts' directory"
+  echo "ok: inside landrun, writes into the verdicts' directory fail"
+fi
