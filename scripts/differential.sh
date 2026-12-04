@@ -7,7 +7,9 @@
 #      predict (`sirusModel`): the harness's own control;
 #   4. that the diff refuses an answer file that is empty, answers nothing, gives an entry no
 #      answer, leaves a vector out or lists one twice, so that neither the control nor any other
-#      implementation can pass on nothing.
+#      implementation can pass on nothing;
+#   5. that report refuses a non-object, an unknown key (such as a misspelled leases) and a grade
+#      with no axes, and that diff refuses a corpus vector whose lists don't line up.
 # The negative controls, each mutant caught by the corpus, are theorems in
 # lean/JSG/Tests/Differential.lean, so `lake build` already checked them.
 # Runs locally (Git Bash on Windows, with PYTHON=python) and in CI. Exits non-zero on any
@@ -89,6 +91,58 @@ for case in "sirus:empty:must list every vector" \
     exit 1
   fi
   echo "ok: $name, model $model: $(printf '%s\n' "$out" | grep -F -- "$reason" | head -n 1)"
+done
+
+step "The harness refuses bad report and corpus inputs"
+"$python" - "$lean_dir/JSG/Harness/examples/lease.json" \
+    "$lean_dir/JSG/Harness/examples/accepted.json" "$work/corpus.json" "$work" <<'PY'
+import copy, json, sys
+lease = json.load(open(sys.argv[1], encoding="utf-8"))
+accepted = json.load(open(sys.argv[2], encoding="utf-8"))
+corpus = json.load(open(sys.argv[3], encoding="utf-8"))
+work = sys.argv[4]
+
+misspelled = {("lease" if k == "leases" else k): v for k, v in lease.items()}
+empty_grade = {k: [] for k in accepted}
+
+def drop_from(op, field):
+    c = copy.deepcopy(corpus)
+    for entry in c["vectors"]:
+        if entry["vector"]["op"] == op:
+            entry["vector"][field] = entry["vector"][field][:-1]
+            return c
+    sys.exit(f"FAIL: no {op} vector in the corpus")
+
+for name, obj in (("report-non-object", []),
+                  ("report-misspelled", misspelled),
+                  ("report-empty", empty_grade),
+                  ("corpus-short-threshold", drop_from("verdict", "thresholds")),
+                  ("corpus-short-kind", drop_from("combine", "kinds"))):
+    with open(f"{work}/{name}.json", "w", encoding="utf-8") as f:
+        json.dump(obj, f)
+PY
+for case in "report:report-non-object:object expected" \
+    "report:report-misspelled:unknown key in report input: lease" \
+    "report:report-empty:the grade must have at least one axis" \
+    "diff:corpus-short-threshold:verdict vector has" \
+    "diff:corpus-short-kind:combine vector has"; do
+  cmd="${case%%:*}" rest="${case#*:}"
+  name="${rest%%:*}" reason="${rest#*:}"
+  if [ "$cmd" = report ]; then
+    args=(report "$work/$name.json")
+  else
+    args=(diff "$work/$name.json" "$work/corpus.json")
+  fi
+  if out="$(gate "${args[@]}" 2>&1)"; then
+    echo "FAIL: gate $cmd passed a bad input ($name)"
+    exit 1
+  fi
+  if ! printf '%s\n' "$out" | grep -qF -- "$reason"; then
+    printf '%s\n' "$out"
+    echo "FAIL: gate $cmd refused $name, but for another reason"
+    exit 1
+  fi
+  echo "ok: $name: $(printf '%s\n' "$out" | grep -F -- "$reason" | head -n 1)"
 done
 
 echo

@@ -4,6 +4,14 @@ Reversible decisions Claude Code made without asking (CLAUDE.md, "When to ask th
 
 The log restarted on 2026-11-28. Every earlier entry is in the log as it stood at `3b481d5` ([on GitHub](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/LOG.md)); offline, `git show 3b481d5e951bb30300195598e9dada5a753ab61c:guide/LOG.md`.
 
+## 2026-12-04
+
+### Shard runs count only on commits `main` has been at (#NNN)
+
+- **Decided:** `pilot/shard_results.py` stops unless a run's commit is on `main`'s first-parent line.
+- **Why:** a branch's own commits, even merged ones, may hold unreviewed scripts; v1.2's nine runs all pass it.
+- **To undo:** it weakens a check, so queue it in `guide/QUEUE.md` first.
+
 ## 2026-12-03
 
 ### Results come from Comparator's verdict file, not its log (#156)

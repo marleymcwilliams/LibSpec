@@ -187,7 +187,7 @@ Real manuscripts join it once their unknown axes are resolved, the first candida
 - **What the trusted job takes from the untrusted one:** only the artifact, which it checks and never builds from. There are no job outputs, and no expression holds anything of the untrusted job.
 - **The evidence is the trusted job's log,** which only that job writes:
   - **Results are its unmarked `result:` lines,** in the step "Comparator on the shard" of a job named "Shard … (trusted)" (`pilot/shard_results.py`). The untrusted job could upload an artifact under a trusted job's name, so artifacts aren't read.
-    - **Only a dispatched run of this workflow is read.** A pull request's run of it runs that pull request's own scripts.
+    - **Only a dispatched run of this workflow on a commit `main` has been at is read.** A branch's own commits, even merged ones, may hold unreviewed scripts.
     - **It reads each job's raw log** from GitHub's API, and finds the step by its own header, up to the next step's header or the job's cleanup. A header that appears twice stops it. gh's own step names can't be relied on: it once named every step of a job "UNKNOWN STEP".
     - **Lines are split at newlines alone,** and only lines with the runner's timestamp count, since `str.splitlines()` also splits at characters such as U+2028 that the release could print inside a marked line.
     - **A job that hasn't finished, or that GitHub has no log for, gives no results** and is listed in the output, so its shard can be rerun. A runner that loses contact with GitHub can leave no log. A download that fails on the way is tried twice more.

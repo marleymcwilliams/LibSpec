@@ -71,7 +71,6 @@ New ideas land here, never in the current milestone (stop rule 2).
 ## Found while red-teaming the checks
 
 - **Checks the build can't reach.** CI builds LibSpec's Lean on the runner that then checks it. The token scan now runs before the build and stops the commands that run code while it builds, and a build inside the full-strength run's sandbox would still stop what a text scan can't see, though it could write its own outputs.
-- **Stricter harness input.** `Gate.lean report` ignores keys it doesn't know, so a misspelled `leases` leaves every lease at ∞; it accepts a grade with no axes; and `diff` gives a vector's missing thresholds and leases ∞. Refusing all three would make a typo an error, not an acceptance.
 - **Answers, not only disagreements.** `diff --expect sirus` checks where SirusSC disagrees with the oracle, not what it answers, so on a `combine` vector any wrong answer passes. Comparing answers with the model's would catch that.
 - **Open definitions in the reports.** `openDefinitions` stops at `catalogue.json`, so ElementaryPositivity's report doesn't say its witness is the solution's. Carrying it into the Lean data, the reports and the reading lists would tell each reader.
 
