@@ -6,7 +6,7 @@ The log restarted on 2026-11-28. Every earlier entry is in the log as it stood a
 
 ## 2026-12-04
 
-### Shard runs count only on commits `main` has been at (#NNN)
+### Shard runs count only on commits `main` has been at (#158)
 
 - **Decided:** `pilot/shard_results.py` stops unless a run's commit is on `main`'s first-parent line.
 - **Why:** a branch's own commits, even merged ones, may hold unreviewed scripts; v1.2's nine runs all pass it.
