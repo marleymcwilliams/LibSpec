@@ -238,20 +238,32 @@ def vecToJson : Vec → Json
 def listOf {α : Type} (f : Json → Except String α) (j : Json) : Except String (List α) := do
   return (← arrOfJson f j).toList
 
+/-- Reads one test vector from JSON, refusing list lengths that don't line up. -/
 def vecOfJson (j : Json) : Except String Vec := do
   let field (k : String) := j.getObjVal? k
   match ← (← field "op").getStr? with
   | "known" => return .known (← valOfJson (← field "x"))
   | "unknown" => return .unknown
   | "combine" =>
-    return (.combine (← listOf kindOfJson (← field "kinds"))
-      (← listOf boundOfJson (← field "g")) (← listOf boundOfJson (← field "h")))
+    let ks ← listOf kindOfJson (← field "kinds")
+    let g ← listOf boundOfJson (← field "g")
+    let h ← listOf boundOfJson (← field "h")
+    unless ks.length = g.length ∧ h.length = g.length do
+      throw s!"combine vector has {g.length} axes in g, but {ks.length} kinds and {h.length} in h"
+    return .combine ks g h
   | "verdict" =>
-    return (.verdict (← listOf valOfJson (← field "thresholds"))
-      (← listOf boundOfJson (← field "grade")))
+    let θ ← listOf valOfJson (← field "thresholds")
+    let g ← listOf boundOfJson (← field "grade")
+    unless θ.length = g.length do
+      throw s!"verdict vector has {g.length} axes in grade, but {θ.length} thresholds"
+    return .verdict θ g
   | "lease" =>
-    return (.lease (← listOf valOfJson (← field "thresholds"))
-      (← listOf valOfJson (← field "leases")) (← listOf boundOfJson (← field "grade")))
+    let θ ← listOf valOfJson (← field "thresholds")
+    let β ← listOf valOfJson (← field "leases")
+    let g ← listOf boundOfJson (← field "grade")
+    unless θ.length = g.length ∧ β.length = g.length do
+      throw s!"lease vector has {g.length} axes in grade, but {θ.length} thresholds and {β.length} leases"
+    return .lease θ β g
   | "residual" => return .residual (← valOfJson (← field "theta")) (← valOfJson (← field "x"))
   | "threads" =>
     return (.threads (← valOfJson (← field "theta")) (← listOf valOfJson (← field "stages")))

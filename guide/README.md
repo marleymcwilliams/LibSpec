@@ -6,7 +6,7 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 
 - **The statements:** 39 frozen theorems in `lean/JSG/Statements.lean`, frozen in `statements-v1` to `statements-v6`, each version before its proofs.
 - **All 39 are proved.** No statement was changed to make a proof go through.
-- **Comparator** checks each proof against its frozen statement, allowing only `propext`, `Classical.choice` and `Quot.sound`: in CI on every build, and at full strength, with nanoda and the full sandbox, by hand ([the latest](../REPRODUCE.md#full-strength-runs)).
+- **Comparator** checks each proof against its frozen statement, allowing only `propext`, `Classical.choice` and `Quot.sound`: in CI on every build, and at full strength, with nanoda and the full sandbox, by hand, monthly on `main`, and on proof pull requests ([the latest](../REPRODUCE.md#full-strength-runs)).
 - **Controls:** each theorem has a mutant, a plausible wrong version proved to fail it, and a witness, an instance proved to satisfy it.
 - **Twins:** the harness runs `statements-v4`'s twins, and differential tests check another implementation against them ([REPRODUCE.md, step 5](../REPRODUCE.md#5-the-harness-and-the-differential-tests)).
 - **Conformance is not correctness:** CI and Lean show that the proofs conform to the statements, never that a statement, threshold, model or value is right, which stays a signed human decision.
@@ -52,7 +52,6 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 1. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
 2. **The roadmap step,** which Marley plans:
    - re-plan Phase 8 ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-8-statement-review));
-   - a monthly scheduled full-strength Comparator run, because the sandbox leans on the runner's Linux kernel, which GitHub changes without notice;
    - the Navier–Stokes regularity spine, which the master guide's checklist planned as a research notebook outside the guide's dependency graph ([the checklist](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#the-master-guides-checklist));
    - the ACT→JSG compiler's adequacy theorem ([Phase 6's option](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-6-guide-v1-then-choose));
    - Phase 9's sources ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-9-more-sources)).
@@ -80,7 +79,7 @@ While one is open, a red build on `main` is fixed before any new work, and a the
 | [README.md](../README.md) | The front door |
 | [REPRODUCE.md](../REPRODUCE.md) | Building and checking everything; the full-strength runs |
 | `.claude/settings.json` | Deny rules and commit identity |
-| `.github/` | `CODEOWNERS`, the paths only Marley merges; the PR template; workflows: `ci.yml`, `comparator-full.yml`, `pilot-shards.yml` (trusted), `pilot-comparator.yml` (measurements) |
+| `.github/` | `CODEOWNERS`, the paths only Marley merges; the PR template; workflows: `ci.yml`, `comparator-full.yml`, `pilot-shards.yml` (trusted) |
 | `lean/JSG/Defs.lean`, `lean/JSG/Statements.lean` | **Frozen.** CI fails if either differs from the latest `statements-v*` tag |
 | `lean/lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lean and Mathlib v4.34.1, under the statements check; the default target globs `JSG.*`, pilot included |
 | `lean/JSG/Proofs/` | One file per milestone, restating its frozen theorems; `lean/JSG/Solution.lean` imports them all |

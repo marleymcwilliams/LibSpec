@@ -3,13 +3,15 @@ trusted shard jobs.
 
 usage: python3 pilot/shard_results.py [--logs DIR] RUN_ID... > pilot/data/comparator-results.json
 
-A run counts only if it's a dispatched run of .github/workflows/pilot-shards.yml. A pull
-request's run of the same workflow runs that pull request's own scripts, so any other run stops
-the collector. A result counts only if it is an unmarked "result:" line of the step "Comparator
-on the shard", in the log of a job named "Shard … (trusted)". Only that job writes its log, and
-scripts/pilot-shard.sh prints everything of the release's marked or with repr, so no line the
-release controls can pass for one. The results artifacts aren't read: the untrusted job of the
-same run could have uploaded one under a trusted job's name.
+A run counts only if it's a dispatched run of .github/workflows/pilot-shards.yml on a commit main
+has been at, one on main's first-parent line. A pull request's run, or one dispatched on a
+branch's own commit, ran that commit's scripts, which nobody may have reviewed. Merging the
+branch later brings the commit into main's history, but main was never at it. So any other run
+stops the collector. A result counts only if it is an unmarked "result:" line of the step
+"Comparator on the shard", in the log of a job named "Shard … (trusted)". Only that job writes
+its log, and scripts/pilot-shard.sh prints everything of the release's marked or with repr, so no
+line the release controls can pass for one. The results artifacts aren't read: the untrusted job
+of the same run could have uploaded one under a trusted job's name.
 
 The log is the job's raw log, as GitHub's API serves it, and the step is found by its own header
 in it. gh's split of a log into steps can't be relied on: it named every step of one job
@@ -45,6 +47,7 @@ file.
 
 It needs the GitHub CLI, `gh`, signed in.
 """
+import functools
 import hashlib
 import json
 import os
@@ -97,13 +100,38 @@ def attempt_jobs(run, attempt):
         page += 1
 
 
+@functools.cache
+def main_line():
+    """The commits main has been at: its first-parent line, read once from GitHub's list of the
+    commits main reaches. A list that lacks one of them stops the collector."""
+    head = json.loads(gh("api", f"repos/{REPO}/branches/main").decode("utf-8"))["commit"]["sha"]
+    parents, page = {}, 1
+    while True:
+        got = json.loads(gh("api", f"repos/{REPO}/commits?sha={head}&per_page=100&page={page}")
+                         .decode("utf-8"))
+        parents.update((c["sha"], [p["sha"] for p in c["parents"]]) for c in got)
+        if len(got) < 100:
+            break
+        page += 1
+    line, at = set(), head
+    while at is not None and at not in line:
+        if at not in parents:
+            sys.exit(f"GitHub's list of main's commits lacks {at}, so no run can be checked")
+        line.add(at)
+        at = parents[at][0] if parents[at] else None
+    return line
+
+
 def run_jobs(run):
     """A run's commit, how many attempts it has, and each job it really ran, oldest attempt first.
-    It stops on a run that isn't a dispatched run of WORKFLOW."""
+    It stops on a run that isn't a dispatched run of WORKFLOW on a commit main has been at."""
     info = api(f"runs/{run}")
     if info.get("path") != WORKFLOW or info.get("event") != "workflow_dispatch":
         sys.exit(f"run {run} is a {info.get('event')!r} run of {info.get('path')!r}, not a "
                  f"dispatched run of {WORKFLOW}, so its shard jobs aren't trusted ones")
+    if info.get("head_sha") not in main_line():
+        sys.exit(f"run {run} used commit {info.get('head_sha')!r}, which main has never been at, "
+                 "so it ran scripts that nobody may have reviewed")
     seen = {}
     for attempt in range(info["run_attempt"], 0, -1):
         for job in attempt_jobs(run, attempt):

@@ -134,6 +134,7 @@ It ends with `differential.sh: passed`:
 | The corpus against its own answers | every vector and answer round-trips through the JSON, and matches the twins | `"disagreementCount":0`, then `ok: compared all 3818 vectors` |
 | SirusSC | its code in `fixtures/sirusc/`, run by `scripts/sirusc_adapter.py`, disagrees with the oracle exactly where its known defects predict | `"asExpected":true`, with 516 disagreements |
 | Refused answer files | the diff refuses an answer file that is empty, all null (with SirusSC's model and without one), has an entry with no answer, leaves a vector out or lists one twice | an `ok` for each |
+| Refused bad inputs | `report` refuses a non-object, an unknown key (such as a misspelled `leases`) and a grade with no axes; `diff` refuses a corpus vector whose lists don't line up | an `ok` for each |
 
 The negative controls are theorems in `lean/JSG/Tests/Differential.lean`, so step 2's `lake build` has already checked that the corpus catches each of the 17 executable mutants.
 
@@ -182,7 +183,7 @@ grep -hE '^[^ ]+ (unit|sample|swap|result): ' pilot-logs/*.log
 **Rerun Comparator.** This builds the release's code, so it runs only on GitHub Actions, in `.github/workflows/pilot-shards.yml`: an untrusted job runs the release's lakefile, and a trusted job on a fresh runner checks that job's output against the pin, byte for byte, and then runs Comparator inside the full sandbox. To run it you need write access to this repository, or a fork with Actions on. It has only been run here, not in a fork.
 
 1. **Optionally, run "Comparator (full strength)" once on `main`,** as in "4. Comparator" above. It saves the tools to the cache, which the jobs restore. Without it, each job builds them itself.
-2. **Push a branch other than `main`,** since the workflow's jobs skip `main`, and start the control:
+2. **Push `main`, as it is, to a branch other than `main`,** since the workflow's jobs skip `main`, and the collector reads only runs on a commit `main` has been at. Then start the control:
 
    ```bash
    git push origin HEAD:refs/heads/pilot/runs
@@ -245,5 +246,7 @@ The latest run checked all 39 frozen theorems, on `main` at `d467c18`, with the 
 | 2026-10-28 | [40757821081](https://github.com/marleymcwilliams/LibSpec/actions/runs/40757821081) | #56's head `8e25f5b`, on `main` at `2e6cbf7` | **Passed.** Both probes passed: AF_UNIX opens outside the wrapper and is refused inside, and `sudo` gains nothing inside. The self-test passed, the mutant was rejected for its statement, and the Lean kernel and nanoda each accept all 26 frozen theorems. Linux 7.0.0-1017-azure, systemd 255, 4.5 min |
 | 2026-10-28 | [40757022820](https://github.com/marleymcwilliams/LibSpec/actions/runs/40757022820) | #56's head `e4a1a00`, on `main` at `2e6cbf7` | Passed, before the AF_UNIX probe had its positive control |
 | 2026-10-28 | [40755807109](https://github.com/marleymcwilliams/LibSpec/actions/runs/40755807109) | #56's head `432039e`, on `main` at `2e6cbf7` | Passed, before the wrapper probe existed |
+
+Scheduled monthly runs on `main` get a row only if one fails; runs that pass stay in the workflow's history on GitHub, which keeps logs for 90 days. Pull request runs get no row, as now.
 
 Tools: Comparator v4.34.0 (`d03acab`), lean4export v4.34.0, landrun `811cfff`, nanoda_lib 0.4.30 (`d0a02cc`); Lean 4.34.1, Mathlib v4.34.1. Since #148 they're built with Go 1.27.4 and Rust 1.100.1, and elan 4.5.0 installs Lean. `scripts/build-comparator-tools.sh` patches two tools, as [the executable gate](guide/EXECUTABLE_GATE.md#4-where-things-run) records: since `8badfa7`, nanoda's thread stack is 1 GiB; since `cbe89aa`, Comparator passes `LEAN_NUM_THREADS` to the sandbox around its builds; and since #156, it can write its verdict to a file.

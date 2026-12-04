@@ -15,7 +15,7 @@ How files, branches, pull requests and theorems are named in LibSpec, and how th
 | Generated Lean | a first line naming the generator and its input, and "Don't edit it by hand" | `JSG/Pilot/Catalogue.lean` |
 | Shell scripts | `kebab-case.sh`, in `scripts/` | `comparator-full.sh` |
 | Python | `snake_case.py`: in `scripts/` for checks, in `pilot/` for the pilot | `sirusc_adapter.py`, `to_lean.py` |
-| Workflows | `kebab-case.yml`, in `.github/workflows/` | `pilot-comparator.yml` |
+| Workflows | `kebab-case.yml`, in `.github/workflows/` | `pilot-shards.yml` |
 | Collected data | `pilot/data/<name>.json`, with camelCase keys, naming its source, commit and license | `catalogue.json`, `shards.json` |
 | Reports | `pilot/reports/<name>.md`, generated, never edited by hand | `catalogue.md` |
 

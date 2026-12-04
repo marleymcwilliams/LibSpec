@@ -4,11 +4,15 @@ name: Comparator (full strength)
 # nanoda kernel enabled and the full sandbox, landrun inside the systemd-run wrapper from
 # Comparator's README (scripts/comparator-full.sh). CI's everyday Comparator step is the
 # best-effort run. Start this one by hand: Actions, "Comparator (full strength)", "Run
-# workflow". It also runs on a pull request that changes it, its scripts or its self-test,
-# so a change is tested before it lands. REPRODUCE.md records its runs.
+# workflow". It also runs monthly on main, and on a pull request that changes it, its scripts,
+# its self-test, the statements, the proofs or the Lean toolchain, so a change is tested before
+# it lands. REPRODUCE.md records its runs.
 
 on:
   workflow_dispatch:
+  schedule:
+    # Monthly on main, early on the 2nd at a non-zero minute (UTC), to catch runner kernel changes.
+    - cron: '17 4 2 * *'
   pull_request:
     paths:
       - .github/workflows/comparator-full.yml
@@ -18,6 +22,14 @@ on:
       - scripts/sandbox-check.sh
       - lean/ComparatorTargets.lean
       - lean/JSG/Tests/Comparator/**
+      - lean/JSG/Proofs/**
+      - lean/JSG/Lemmas/**
+      - lean/JSG/Solution.lean
+      - lean/JSG/Statements.lean
+      - lean/JSG/Defs.lean
+      - lean/lean-toolchain
+      - lean/lake-manifest.json
+      - lean/lakefile.toml
 
 permissions:
   contents: read

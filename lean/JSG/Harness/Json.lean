@@ -84,12 +84,26 @@ def Reason.words : Reason → String
   | .overThreshold => "above its threshold"
   | .overLease => "wider than its lease"
 
-/-- The `report` command: reads `{"axes": […], "grade": […], "thresholds": […]}`, with an
-    optional `"leases": […]` (every lease ∞ when it's missing), and writes the verdict, the
-    report in words, and each axis outside the gate with its reason. -/
+/-- Keys accepted in a `report` input object. -/
+def reportKeys : List String := ["axes", "grade", "thresholds", "leases"]
+
+/-- The `report` command: reads `{"axes": […], "grade": […], "thresholds": […]}`, with optional
+    `"axes": […]` and `"leases": […]` (every lease ∞ when missing), refuses non-objects, unknown
+    keys and empty grades, and writes the verdict, the report in words, and each axis outside the
+    gate with its reason. -/
 def reportJson (input : Json) : Except String Json := do
+  let obj ← input.getObj?
+  let unknown := obj.keys.filter fun k => !reportKeys.contains k
+  match unknown with
+  | [] => pure ()
+  | [k] => throw s!"unknown key in report input: {k}"
+  | ks =>
+    let joined := ", ".intercalate ks
+    throw s!"unknown keys in report input: {joined}"
   let g ← arrOfJson boundOfJson (← input.getObjVal? "grade")
   let n := g.size
+  if n = 0 then
+    throw "the grade must have at least one axis"
   let θs ← arrOfJson valOfJson (← input.getObjVal? "thresholds")
   let βs ← match input.getObjVal? "leases" with
     | .ok j => arrOfJson valOfJson j

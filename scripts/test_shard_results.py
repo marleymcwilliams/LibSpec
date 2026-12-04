@@ -112,27 +112,61 @@ check("the first evidence stands, after unknowns",
 check("the statuses the collector reads are all unknown or evidence",
       set(sr.RESULT.pattern.split("(")[2].split(")")[0].split("|")) - (sr.UNKNOWN | sr.EVIDENCE), set())
 
-# Which runs it reads: only a dispatched run of the shard workflow, since a pull request's run of
-# it runs that pull request's own scripts. GitHub is left out: the run's own record is given.
-def read_run(**info):
-    real_api = sr.api
-    record = {"path": sr.WORKFLOW, "event": "workflow_dispatch", "head_sha": "0" * 40,
+# Which runs it reads: only a dispatched run of the shard workflow on a commit main has been at,
+# since a pull request's run, or one on a branch's own commit, ran scripts nobody may have
+# reviewed, even if the branch was merged later. GitHub is left out: the run's own record and
+# main's commits are given. Here main was at A, and then at M, which merged a branch of two
+# commits, X and then Y. Z is on a branch that isn't merged.
+A, X, Y, M, Z = (c * 40 for c in "abcde")
+HISTORY = {M: [A, Y], Y: [X], X: [A], A: []}
+
+
+def read_run(sha=M, history=HISTORY, head=M, **info):
+    """How the collector takes one run: "read", or "refused" and its message."""
+    real_api, real_gh = sr.api, sr.gh
+    record = {"path": sr.WORKFLOW, "event": "workflow_dispatch", "head_sha": sha,
               "run_attempt": 1, **info}
+    listed = [{"sha": c, "parents": [{"sha": p} for p in ps]} for c, ps in history.items()]
+
+    def fake_gh(*args):
+        if args == ("api", f"repos/{sr.REPO}/branches/main"):
+            return json.dumps({"commit": {"sha": head}}).encode("utf-8")
+        for page in range(1, len(listed) // 100 + 2):
+            if args == ("api", f"repos/{sr.REPO}/commits?sha={head}&per_page=100&page={page}"):
+                return json.dumps(listed[100 * (page - 1):100 * page]).encode("utf-8")
+        raise AssertionError(f"unexpected gh call: {args!r}")
+
     sr.api = lambda path: record if path == "runs/7" else {"jobs": []}
+    sr.gh = fake_gh
+    sr.main_line.cache_clear()
     try:
         sr.run_jobs("7")
-        return "read"
+        return "read", ""
     except SystemExit as e:
-        return "refused" if e.code else "exited 0"
+        return ("refused" if e.code else "exited 0"), str(e.code)
     finally:
-        sr.api = real_api
+        sr.api, sr.gh = real_api, real_gh
+        sr.main_line.cache_clear()
 
 
-check("a dispatched run of the shard workflow is read", read_run(), "read")
-check("a pull request's run of the shard workflow is refused", read_run(event="pull_request"),
-      "refused")
+check("a dispatched run of the shard workflow on main's latest commit is read",
+      read_run()[0], "read")
+check("one on an earlier commit main was at is read", read_run(A)[0], "read")
+for sha, which in ((Y, "a merged branch's last commit"), (X, "a merged branch's earlier commit"),
+                   (Z, "an unmerged branch's commit")):
+    outcome, msg = read_run(sha)
+    check(f"one on {which} is refused, naming the run and the commit",
+          (outcome, "run 7" in msg and sha in msg), ("refused", True))
+check("a pull request's run of the shard workflow is refused",
+      read_run(event="pull_request")[0], "refused")
 check("a dispatched run of another workflow is refused",
-      read_run(path=".github/workflows/ci.yml"), "refused")
+      read_run(path=".github/workflows/ci.yml")[0], "refused")
+check("a run whose head_sha isn't a commit id is refused", read_run("main")[0], "refused")
+LONG = {f"{i:040x}": [f"{i - 1:040x}"] if i else [] for i in range(150)}
+check("main's line is read across pages of GitHub's list",
+      read_run(f"{0:040x}", history=LONG, head=f"{149:040x}")[0], "read")
+check("a list of main's commits that lacks one of its line stops it",
+      read_run(history={M: [A, Y], Y: [X], X: [A]})[0], "refused")
 
 
 def collect(jobs):
