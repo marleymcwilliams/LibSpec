@@ -49,7 +49,7 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 
 ## Next
 
-1. **The UI,** in its own repository, reading LibSpec's data at a pinned tag.
+1. **The UI,** in its own repository, reading LibSpec's `main` live.
 2. **The roadmap step,** which Marley plans:
    - re-plan Phase 8 ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-8-statement-review));
    - the Navier–Stokes regularity spine, which the master guide's checklist planned as a research notebook outside the guide's dependency graph ([the checklist](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#the-master-guides-checklist));
