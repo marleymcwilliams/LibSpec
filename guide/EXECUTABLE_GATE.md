@@ -26,7 +26,7 @@ So `statements-v4` adds an executable twin for each definition in the first five
 
 **The prims stay abstract.** `Prims` (digest, signature check, replay, Merkle root) stays a parameter, as Q7 decided. The harness supplies real primitives, and they are tested, not proved.
 
-**The harness** is `lean/Gate.lean`, run as `lake env lean --run Gate.lean`, the way `ComparatorTargets.lean` runs. An executable target, for `lake exe`, would need a `lean_exe` entry in `lean/lakefile.toml`. The statements check covers that file, so the entry would need a new statements version. The harness reads raw records, dependency edges and a policy (θ and β per axis) as JSON, calls the pilot's module (§3), and prints its report. It holds no logic of its own, only parsing, the call and printing.
+**The harness** is `lean/Gate.lean`, run as `lake env lean --run Gate.lean`, the way `ComparatorTargets.lean` runs. `Gate.lean`'s header says why not `lake exe`. The harness reads raw records, dependency edges and a policy (θ and β per axis) as JSON, calls the pilot's module (§3), and prints its report. It holds no logic of its own, only parsing, the call and printing.
 
 **What is proved, what is tested, and what is trusted:**
 
@@ -48,7 +48,7 @@ The executable twins are the oracle. Any other implementation reads the same JSO
 - **jsg-lab's checks,** where they overlap, once the obligation and Loader twins exist;
 - **any future implementation.**
 
-**The corpus** (`JSG.Harness.Corpus`) has three parts:
+**The corpus** (`JSG.Harness.Corpus`, published as `lean/JSG/Harness/corpus.json`) has three parts:
 1. **From the controls,** 23 vectors: every witness, and every mutant's counterexample, in `Tests/Mutants.lean`. Lean already proves that each counterexample separates its mutant from the spec.
 2. **Exhaustive small vectors,** 3,395 of them: up to three axes of either kind, endpoints in {0, 1, 2, ∞}, and thresholds and leases in {0, 1, ∞}.
 3. **Seeded random vectors,** 400 of them, with grades of three to seven axes, from seed 2026.
