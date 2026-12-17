@@ -7,3 +7,4 @@ pilot/data/*.json linguist-generated=true
 pilot/reports/*.md linguist-generated=true
 lean/JSG/Pilot/Catalogue.lean linguist-generated=true
 lean/JSG/Pilot/Sample.lean linguist-generated=true
+lean/JSG/Harness/corpus.json linguist-generated=true

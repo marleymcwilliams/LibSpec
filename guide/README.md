@@ -102,7 +102,7 @@ While one is open, a red build on `main` is fixed before any new work, and a the
 
 ## Generated files
 
-Regenerate these; never edit them by hand. Don't open the big ones (`catalogue.json`, `comparator-results.json`, `shards.json`, `Catalogue.lean`) to learn something: read their generator or the report instead. Run commands in bash, from the repository root.
+Regenerate these; never edit them by hand. Don't open the big ones (`catalogue.json`, `comparator-results.json`, `shards.json`, `Catalogue.lean`, `corpus.json`) to learn something: read their generator or the report instead. Run commands in bash, from the repository root.
 
 | File | Command |
 | --- | --- |
@@ -118,8 +118,9 @@ Regenerate these; never edit them by hand. Don't open the big ones (`catalogue.j
 | `pilot/reports/catalogue.md` | `cd lean && lake env lean --run Gate.lean pilot catalogue > ../pilot/reports/catalogue.md` |
 | `pilot/reports/first-sample.md` | `cd lean && lake env lean --run Gate.lean pilot > ../pilot/reports/first-sample.md` |
 | `pilot/reports/reading-lists.md` | `python3 pilot/reading_list.py --report pilot/data/reading-lists.json > pilot/reports/reading-lists.md` |
+| `lean/JSG/Harness/corpus.json` | `cd lean && lake env lean --run Gate.lean corpus > JSG/Harness/corpus.json` |
 
-`LEAN_DIR` is the release's `lean/` at the pin, checked out as files only (`pilot/imports.py`). CI's `scripts/pilot-reports.sh` checks the two `Gate.lean` reports.
+`LEAN_DIR` is the release's `lean/` at the pin, checked out as files only (`pilot/imports.py`). CI's `scripts/pilot-reports.sh` checks the two `Gate.lean` reports, and `scripts/differential.sh` the corpus.
 
 ## Paths that live only at a tag or commit
 

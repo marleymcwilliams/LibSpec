@@ -135,6 +135,7 @@ It ends with `differential.sh: passed`:
 | SirusSC | its code in `fixtures/sirusc/`, run by `scripts/sirusc_adapter.py`, disagrees with the oracle exactly where its known defects predict | `"asExpected":true`, with 516 disagreements |
 | Refused answer files | the diff refuses an answer file that is empty, all null (with SirusSC's model and without one), has an entry with no answer, leaves a vector out or lists one twice | an `ok` for each |
 | Refused bad inputs | `report` refuses a non-object, an unknown key (such as a misspelled `leases`) and a grade with no axes; `diff` refuses a corpus vector whose lists don't line up | an `ok` for each |
+| The published corpus | `lean/JSG/Harness/corpus.json` is byte for byte what `Gate.lean corpus` prints | `ok: lean/JSG/Harness/corpus.json is what Gate.lean corpus prints` |
 
 The negative controls are theorems in `lean/JSG/Tests/Differential.lean`, so step 2's `lake build` has already checked that the corpus catches each of the 17 executable mutants.
 

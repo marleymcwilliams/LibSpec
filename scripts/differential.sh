@@ -9,7 +9,10 @@
 #      answer, leaves a vector out or lists one twice, so that neither the control nor any other
 #      implementation can pass on nothing;
 #   5. that report refuses a non-object, an unknown key (such as a misspelled leases) and a grade
-#      with no axes, and that diff refuses a corpus vector whose lists don't line up.
+#      with no axes, and that diff refuses a corpus vector whose lists don't line up;
+#   6. that lean/JSG/Harness/corpus.json, the corpus as published for other implementations, is
+#      byte for byte what `corpus` prints. When it isn't, and CORPUS_OUT names a folder, the
+#      printed corpus is written there as corpus.json.
 # The negative controls, each mutant caught by the corpus, are theorems in
 # lean/JSG/Tests/Differential.lean, so `lake build` already checked them.
 # Runs locally (Git Bash on Windows, with PYTHON=python) and in CI. Exits non-zero on any
@@ -144,6 +147,20 @@ for case in "report:report-non-object:object expected" \
   fi
   echo "ok: $name: $(printf '%s\n' "$out" | grep -F -- "$reason" | head -n 1)"
 done
+
+step "The published corpus is what the harness prints"
+if [ -f "$lean_dir/JSG/Harness/corpus.json" ] &&
+    cmp -s "$work/corpus.json" "$lean_dir/JSG/Harness/corpus.json"; then
+  echo "ok: lean/JSG/Harness/corpus.json is what Gate.lean corpus prints"
+else
+  if [ -n "${CORPUS_OUT:-}" ]; then
+    mkdir -p "$CORPUS_OUT"
+    cp "$work/corpus.json" "$CORPUS_OUT/corpus.json"
+  fi
+  echo "FAIL: lean/JSG/Harness/corpus.json is missing, or isn't what Gate.lean corpus prints:"
+  echo "regenerate it as guide/README.md's Generated files says"
+  exit 1
+fi
 
 echo
 echo "differential.sh: passed"

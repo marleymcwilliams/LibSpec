@@ -74,11 +74,22 @@ jobs:
         run: bash scripts/check.sh
 
       # The executable gate's harness (guide/EXECUTABLE_GATE.md §2): the golden examples,
-      # the corpus's JSON round trip, and SirusSC's code against its predicted disagreements.
-      # The negative controls are theorems, so the build above already checked them.
+      # the corpus's JSON round trip, SirusSC's code against its predicted disagreements, and
+      # the published corpus. The negative controls are theorems, so the build above already
+      # checked them. When the published corpus differs, the printed one is kept.
       - name: Differential tests
+        id: differential
         shell: bash
+        env:
+          CORPUS_OUT: ${{ runner.temp }}/corpus
         run: bash scripts/differential.sh
+
+      - name: Keep the printed corpus
+        if: failure() && steps.differential.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: corpus
+          path: ${{ runner.temp }}/corpus
 
       # The pilot's reports must be what Gate.lean prints from the data its proofs check
       # (guide/EXECUTABLE_GATE.md §3). On a difference, the generated reports are kept.
