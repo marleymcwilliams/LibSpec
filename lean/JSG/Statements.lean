@@ -395,4 +395,22 @@ theorem narrows_unknown (g : Grade ι) : Narrows g (fun _ => Bound.unknown) := b
 -- Mutant: an unknown at the bottom of the order, [0, 0], as SCp1's order puts ⊥ below every
 -- value and SirusSC's `Q.leq` lets ⊥ pass any bound. The known 1 doesn't narrow it.
 
+/-! ## statements-v7
+
+Section 18 was added for `statements-v7` (guide/CHANGELOG.md); nothing above it changed. -/
+
+/-! ## 18. What a window's verdict means -/
+
+/-- What a window's verdict means, however many stages it has: it accepts exactly when every
+    true value that fits the window's evidence is within its threshold. Take a design's parts
+    and wires as the stages: an accepted design is then within its limits as far as its evidence
+    can say, and one is rejected only if its evidence leaves room for a breach. -/
+theorem windowGrade_spec (θ : ι → ENNReal) (run : List (StageRun ι St O W)) :
+    verdict θ (windowGrade kind run) = .accept ↔
+      ∀ z : ι → ENNReal, Fits kind run z → ∀ i, z i ≤ θ i := by sorry
+-- Mutant: JSG V's rule, max on every axis in sequence (`jsgVSeq`), on a budget axis. Two stages
+-- that each cost 1 pass θ = 1, though together they can cost 2. Two gamers fail the other half,
+-- both from SirusSC. Under θ = 1, `pointsVerdict` rejects a stage at [0, 1], and on a floor
+-- `floorAdd` rejects two stages at rate 1, though nothing that fits either window is above 1.
+
 end JSG
