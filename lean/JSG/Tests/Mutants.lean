@@ -1949,4 +1949,70 @@ theorem narrows_unknown_mutant : ¬ ∀ g : Grade Unit, Narrows g (fun _ => bott
     hypotheses, so that is all it needs. -/
 theorem narrows_unknown_witness : Narrows (k 1) unk := fun _ => ⟨zero_le, le_top⟩
 
+/-! ## statements-v7
+
+Controls for the theorem added in `statements-v7`, in the same style. A window's grade and what
+fits it read only its stages' grades, so the stages here emit nothing. -/
+
+/-- A stage with the given grade on the single axis, which emits nothing. -/
+def graded (g : Grade Unit) : StageRun Unit Unit Unit Unit := ⟨(), g, 0, ()⟩
+
+/-- Mutant: a window graded by JSG V's rule, `jsgVSeq`, in `seqComp`'s place: on every axis, the
+    max of its stages' grades. -/
+def jsgVWindow (run : List (StageRun Unit Unit Unit Unit)) : Grade Unit :=
+  run.foldl (fun g r => jsgVSeq g r.grade) (fun _ => Bound.known 0)
+
+/-- Whatever fits a window is at most its grade's upper end, on every axis. The witness here and
+    the kills in `JSG.Tests.Gamers` use it. -/
+theorem fits_le {kind : Unit → Kind} {run : List (StageRun Unit Unit Unit Unit)}
+    {z : Unit → ENNReal} (hz : Fits kind run z) (i : Unit) : z i ≤ (windowGrade kind run i).hi := by
+  induction hz with
+  | start => exact le_rfl
+  | @stage pre r x y z _ hr hz ih =>
+    have hzi := hz i
+    have hyi := (hr i).2
+    simp only [windowGrade, List.foldl_append, List.foldl_cons, List.foldl_nil, seqComp, combine]
+      at ih ⊢
+    revert hzi
+    cases kind i with
+    | floor => exact fun hzi => le_trans hzi (max_le_max ih hyi)
+    | budget => exact fun hzi => le_trans hzi (add_le_add ih hyi)
+
+/-- Two stages that each cost 1 can cost 2 together. -/
+theorem two_fits : Fits budget [graded (k 1), graded (k 1)] (fun _ => 2) := by
+  refine .stage (run := [graded (k 1)]) (x := fun _ => 1) (y := fun _ => 1)
+    (.stage (run := []) (y := fun _ => 1) .start (fun _ => ⟨le_rfl, le_rfl⟩) fun _ => ?_)
+    (fun _ => ⟨le_rfl, le_rfl⟩) fun _ => ?_
+  · norm_num [ComposesNoWorse, budget]
+  · norm_num [ComposesNoWorse, budget]
+
+/-! ## windowGrade_spec -/
+
+/-- `jsgVWindow` on a budget axis, under θ = 1: two stages that each cost 1 give [1, 1], which is
+    accepted, though they can cost 2 together. -/
+theorem windowGrade_spec_mutant :
+    ¬ ∀ (θ : Unit → ENNReal) (run : List (StageRun Unit Unit Unit Unit)),
+      verdict θ (jsgVWindow run) = .accept ↔
+        ∀ z : Unit → ENNReal, Fits budget run z → ∀ i, z i ≤ θ i := by
+  intro hc
+  have := (hc θone [graded (k 1), graded (k 1)]).mp
+    (by simp [verdict, jsgVWindow, jsgVSeq, combineAxis, graded, θone, k, Bound.known])
+    _ two_fits ()
+  norm_num [θone] at this
+
+/-- Witness for `windowGrade_spec` (the mutant's two stages, with `seqComp`): under θ = 2 both
+    sides hold, and under θ = 1 neither does, since the two can cost 2. -/
+theorem windowGrade_spec_witness :
+    (verdict (fun _ => 2) (windowGrade budget [graded (k 1), graded (k 1)]) = .accept
+        ∧ ∀ z, Fits budget [graded (k 1), graded (k 1)] z → ∀ i, z i ≤ 2)
+      ∧ (verdict θone (windowGrade budget [graded (k 1), graded (k 1)]) = .reject
+        ∧ ¬ ∀ z, Fits budget [graded (k 1), graded (k 1)] z → ∀ i, z i ≤ θone i) := by
+  refine ⟨⟨?_, fun z hz i => le_trans (fits_le hz i) ?_⟩, ?_, fun h => ?_⟩
+  · norm_num [verdict, windowGrade, seqComp, combine, combineAxis, budget, graded, k, Bound.known]
+  · norm_num [windowGrade, seqComp, combine, combineAxis, budget, graded, k, Bound.known]
+  · norm_num [verdict, windowGrade, seqComp, combine, combineAxis, budget, graded, θone, k,
+      Bound.known]
+  · have := h _ two_fits ()
+    norm_num [θone] at this
+
 end JSG.Tests.Mutants

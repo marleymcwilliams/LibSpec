@@ -2,7 +2,7 @@
 
 This takes a fresh machine through building everything, running the checks, and reading off what is proved and what isn't. Each step says what you should see.
 
-**Which version.** It describes `main`: 39 frozen theorems, all proved, and the pilot. [The changelog](guide/CHANGELOG.md) says what each statements version added.
+**Which version.** It describes `main`: 40 frozen theorems, all proved, and the pilot. [The changelog](guide/CHANGELOG.md) says what each statements version added.
 
 ## What you need
 
@@ -55,7 +55,7 @@ It runs eleven steps and ends with `check.sh: passed`. The first nine need no bu
 | --- | --- | --- |
 | Forbidden forms | every Lean file under `lean/` but `AxiomAudit.lean` and `ComparatorTargets.lean`, read as text for the forms `scripts/lean_scan.py` lists: code that runs while Lean builds, ways around the kernel or the compiler, attributes but `@[ext]`, `set_option`, characters that can hide what a line says, and `Gate.lean` declaring anything but `main` | `ok: … files under lean/, none with a forbidden form` |
 | The audit's own check | the check of the axiom audit's output, which runs after the build, must pass a sample and fail on no output, a missing line, `sorryAx` in a declaration's line or the rest's, and no line for the rest or for compiled code | an `ok` for that test |
-| Statements unchanged | `Defs.lean`, `Statements.lean`, their imports, the toolchain, the Mathlib pin and the lakefile, against the latest `statements-v*` tag | `ok (statements-v6): …` on `main`. It compares against the newest tag, so at an older release's tag it fails, since a later version added statements that release doesn't have |
+| Statements unchanged | `Defs.lean`, `Statements.lean`, their imports, the toolchain, the Mathlib pin and the lakefile, against the latest `statements-v*` tag | `ok (statements-v7): …` on `main`. It compares against the newest tag, so at an older release's tag it fails, since a later version added statements that release doesn't have |
 | CODEOWNERS | `.github/CODEOWNERS` gives `@marleymcwilliams` every file the statements check covers, every file in `lean/`, and itself, by the path or a directory above it (`scripts/codeowners_check.py`), and that check fails on CODEOWNERS files of its own when it should (`scripts/test-codeowners-check.sh`) | `ok: @marleymcwilliams owns all 6: …`, then the same for the files in `lean/`, then an `ok` for each case |
 | No `archive/` | `archive/` isn't committed, staged or untracked, and `fixtures/sirusc/` is SirusSC's `specchain/algebra/` as at `v1.1`, committed and in the working tree (`scripts/archive-check.sh`), and that check fails on a throwaway repository when it should (`scripts/test-archive-check.sh`) | `ok: no archive/, and fixtures/sirusc/ is tree b6fa9d4…, with nothing uncommitted`, then an `ok` for each case |
 | The Python tests | the token scan's: each forbidden form caught, and each clean line passed (`scripts/test_lean_scan.py`). Then the collectors' metamorphic tests, on a release in miniature with no network: a metric or a reordering changes no record, and a README the collector can't read stops it (`scripts/test_collect.py`). Then the reading lists', the results collector's and the tree check's rules (`scripts/test_reading_list.py`, `scripts/test_shard_results.py` and `scripts/test_pilot_tree.py`) | an `ok` for each check, then `test_lean_scan.py: passed`, and the same for each of the other four |
@@ -103,7 +103,7 @@ There are two ways to run it:
   PATH="$HOME/comparator-full-tools/bin:$PATH" bash scripts/comparator-full.sh
   ```
 
-  On `main` it ends with `comparator-full.sh: passed (39 theorems, Lean kernel and nanoda, full sandbox)`. Don't run step 2 first: Comparator's guarantee assumes the proofs were never built outside its sandbox, and the script stops if they were.
+  On `main` it ends with `comparator-full.sh: passed (40 theorems, Lean kernel and nanoda, full sandbox)`. Don't run step 2 first: Comparator's guarantee assumes the proofs were never built outside its sandbox, and the script stops if they were.
 
   `lake exe cache get` itself is allowed: it downloads Mathlib, not the proofs. On WSL, enable systemd first (`systemd=true` under `[boot]` in `/etc/wsl.conf`, then `wsl --shutdown`). landrun also needs a kernel with Landlock; if WSL's kernel lacks it, the self-test fails before anything is checked.
 

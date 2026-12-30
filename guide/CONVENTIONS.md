@@ -84,12 +84,12 @@ Its numbers: 724 manuscripts, 344 of them with at least one formal proof ([catal
 
 **Technical,** which the README's opening says in fewer words:
 
-> A fail-closed evidence gate for AI-generated mathematics. Each claim is graded on seven kinds of evidence, among them whether a machine-checked proof exists, whether the formal statement matches the paper, whether it has been independently reviewed, and whether it or anything it rests on has been withdrawn. A claim is accepted only when every kind is known to be good, and anything unknown counts against it. The gate's rules are specified in Lean 4, as part of a model whose 39 frozen theorems are all proved. The pilot graded all 724 manuscripts in OpenAI's openai/math release. The 411 formal proofs that fit within our runners' limits passed two independent proof checkers in a sandbox, none failed, and 7 exceeded the limits. No manuscript can be accepted yet, because nothing yet checks that a statement says what its paper claims, and no independent reviews or priority checks exist yet. The next phase builds the first of those checks.
+> A fail-closed evidence gate for AI-generated mathematics. Each claim is graded on seven kinds of evidence, among them whether a machine-checked proof exists, whether the formal statement matches the paper, whether it has been independently reviewed, and whether it or anything it rests on has been withdrawn. A claim is accepted only when every kind is known to be good, and anything unknown counts against it. The gate's rules are specified in Lean 4, as part of a model whose 40 frozen theorems are all proved. The pilot graded all 724 manuscripts in OpenAI's openai/math release. The 411 formal proofs that fit within our runners' limits passed two independent proof checkers in a sandbox, none failed, and 7 exceeded the limits. No manuscript can be accepted yet, because nothing yet checks that a statement says what its paper claims, and no independent reviews or priority checks exist yet. The next phase builds the first of those checks.
 
 Its sources:
 
 - the seven kinds are the axes in `lean/JSG/Pilot/Core.lean`, where θ is 0 on each, so an unknown rejects;
-- the 39 theorems are in `lean/JSG/Statements.lean`;
+- the 40 theorems are in `lean/JSG/Statements.lean`;
 - the release is openai/math at commit `7ef5c0c`, and its 724 manuscripts are in [catalogue.md](../pilot/reports/catalogue.md);
 - the 411, the none and the 7 are in [comparator-results.json](../pilot/data/comparator-results.json);
 - the two checkers are Lean's kernel and nanoda, and the sandbox is Comparator's landrun sandbox ([EXECUTABLE_GATE.md](EXECUTABLE_GATE.md) §4);

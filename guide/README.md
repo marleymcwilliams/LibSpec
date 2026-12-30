@@ -4,8 +4,8 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 
 ## What is proved
 
-- **The statements:** 39 frozen theorems in `lean/JSG/Statements.lean`, frozen in `statements-v1` to `statements-v6`, each version before its proofs.
-- **All 39 are proved.** No statement was changed to make a proof go through.
+- **The statements:** 40 frozen theorems in `lean/JSG/Statements.lean`, frozen in `statements-v1` to `statements-v7`, each version before its proofs.
+- **All 40 are proved.** No statement was changed to make a proof go through.
 - **Comparator** checks each proof against its frozen statement, allowing only `propext`, `Classical.choice` and `Quot.sound`: in CI on every build, and at full strength, with nanoda and the full sandbox, by hand, monthly on `main`, and on proof pull requests ([the latest](../REPRODUCE.md#full-strength-runs)).
 - **Controls:** each theorem has a mutant, a plausible wrong version proved to fail it, and a witness, an instance proved to satisfy it.
 - **Twins:** the harness runs `statements-v4`'s twins, and differential tests check another implementation against them ([REPRODUCE.md, step 5](../REPRODUCE.md#5-the-harness-and-the-differential-tests)).
@@ -23,9 +23,9 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 2. **Obligations, Loader, charge, policy.** Proved: Loaders keep their invariant and terminate, the concrete one keeping L1–L10; charge adds up, chattering costs double; expiry only tightens; passes and leases are sound and complete. Not shown: that the cryptography holds; that stages run in JSG V's order; what a stopped run means; completeness for every passing window; the must-fail gate on real histories. [Note](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/MILESTONE_2.md#closing-note)
 3. **Analysis layer.** Proved: CVaR tail to level, with C₀ = 1; the corrected dwell bound; the local KL–Fisher bound in whitened coordinates; the DRO envelope identity for the dual value. Not shown: the rest of PDE Lemma 9.1; that crossings can't pile up in finite time; KL–Fisher in raw coordinates, where it fails; strong duality; estimates from data. [Note](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/MILESTONE_3.md#closing-note)
 4. **Executable twins.** Proved: each twin, computing exactly in `WithTop ℚ≥0`, agrees with its frozen definition, so the earlier theorems hold of the twins too. Not shown: infinitely many axes; the obligation and Loader twins (Q11); that the code which runs the twins is correct, since the compiler is trusted, not proved. [Note](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/MILESTONE_4.md#closing-note)
-5. **The core's gap statements.** Proved: given enclosure, and composition no worse than `combine` assumes, an accept bounds the truth by θ; more evidence can't hurt; a rejection is definite exactly when every narrowing rejects. Not shown: enclosure itself, or that true values compose so; more than two stages; that the pilot's report makes this split. [Note](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/MILESTONE_5.md#closing-note)
+5. **The core's gap statements.** Proved: given enclosure, and composition no worse than `combine` assumes, an accept bounds the truth by θ; more evidence can't hurt; a rejection is definite exactly when every narrowing rejects. Not shown: enclosure itself, or that true values compose so; more than two stages, which `statements-v7` covers; that the pilot's report makes this split. [Note](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/MILESTONE_5.md#closing-note)
 
-`statements-v6`'s `narrows_unknown` was proved in #134, outside any milestone ([STATEMENTS_REVIEW.md §39](STATEMENTS_REVIEW.md#39-narrows_unknown-restated-copy)).
+Two were proved outside any milestone, each in the PR that froze it: `statements-v6`'s `narrows_unknown` ([STATEMENTS_REVIEW.md §39](STATEMENTS_REVIEW.md#39-narrows_unknown-restated-copy)) and `statements-v7`'s `windowGrade_spec` ([§40](STATEMENTS_REVIEW.md#40-windowgrade_spec-restated-copy)).
 
 ## The pilot
 
@@ -53,7 +53,7 @@ This is the page an agent reads after [CLAUDE.md](../CLAUDE.md), and each fact o
 2. **The roadmap step,** which Marley plans:
    - re-plan Phase 8 ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-8-statement-review));
    - the Navier–Stokes regularity spine, which the master guide's checklist planned as a research notebook outside the guide's dependency graph ([the checklist](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#the-master-guides-checklist));
-   - the ACT→JSG compiler's adequacy theorem ([Phase 6's option](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-6-guide-v1-then-choose));
+   - the ACT→JSG compiler itself, now that `windowGrade_spec` says what accepting its output means ([Phase 6's option](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-6-guide-v1-then-choose));
    - Phase 9's sources ([its text](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#phase-9-more-sources)).
 
 **Deferred, no date:**

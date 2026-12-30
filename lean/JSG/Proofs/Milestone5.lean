@@ -5,8 +5,8 @@ Milestone 5 proofs: the core's gap statements that `statements-v5` added. They s
 accept means for the true values behind a grade, how the verdict behaves as evidence narrows,
 and when a rejection is definite. Each theorem restates its frozen statement in
 `JSG.Statements` under the same name, and CI's Comparator run checks that it proves exactly
-that statement. They need no helper lemma. The last part proves `narrows_unknown`, the one
-theorem `statements-v6` added.
+that statement. They need no helper lemma. The last two parts prove `narrows_unknown` and
+`windowGrade_spec`, the one theorem each that `statements-v6` and `statements-v7` added.
 -/
 
 namespace JSG
@@ -72,5 +72,55 @@ theorem definitelyFails_spec (θ : ι → ENNReal) (g : Grade ι) :
 
 theorem narrows_unknown (g : Grade ι) : Narrows g (fun _ => Bound.unknown) :=
   fun _ => ⟨zero_le, le_top⟩
+
+/-! ## statements-v7 -/
+
+variable {St O W : Type}
+
+theorem windowGrade_spec (θ : ι → ENNReal) (run : List (StageRun ι St O W)) :
+    verdict θ (windowGrade kind run) = .accept ↔
+      ∀ z : ι → ENNReal, Fits kind run z → ∀ i, z i ≤ θ i := by
+  have hsnoc : ∀ (pre : List (StageRun ι St O W)) (r : StageRun ι St O W) (i : ι),
+      windowGrade kind (pre ++ [r]) i
+        = combineAxis (kind i) (windowGrade kind pre i) (r.grade i) := by
+    intro pre r i
+    simp only [windowGrade, List.foldl_append, List.foldl_cons, List.foldl_nil, seqComp, combine]
+  constructor
+  · -- Whatever fits is at most the window's upper end, which an accept keeps within θ.
+    intro hacc z hz i
+    have hle : z i ≤ (windowGrade kind run i).hi := by
+      clear hacc
+      induction hz with
+      | start => exact le_rfl
+      | @stage pre r x y z _ hr hz ih =>
+        have hzi := hz i
+        have hyi := (hr i).2
+        rw [hsnoc]
+        revert hzi
+        cases kind i with
+        | floor => exact fun hzi => le_trans hzi (max_le_max ih hyi)
+        | budget => exact fun hzi => le_trans hzi (add_le_add ih hyi)
+    unfold verdict at hacc
+    split_ifs at hacc with hall
+    exact le_trans hle (hall i)
+  · -- The window's upper ends fit it themselves, so they are within θ.
+    intro h
+    have hfit : ∀ post pre : List (StageRun ι St O W),
+        Fits kind pre (fun i => (windowGrade kind pre i).hi) →
+          Fits kind (pre ++ post) (fun i => (windowGrade kind (pre ++ post) i).hi) := by
+      intro post
+      induction post with
+      | nil => intro pre hpre; rwa [List.append_nil]
+      | cons r post ih =>
+        intro pre hpre
+        rw [show pre ++ r :: post = pre ++ [r] ++ post by simp]
+        refine ih _ (.stage hpre (y := fun i => (r.grade i).hi)
+          (fun i => ⟨(r.grade i).le, le_rfl⟩) fun i => ?_)
+        rw [hsnoc]
+        cases kind i <;> exact le_rfl
+    unfold verdict
+    split_ifs with hall
+    · rfl
+    · exact absurd (h _ (hfit run [] .start)) hall
 
 end JSG

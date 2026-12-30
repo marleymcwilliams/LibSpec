@@ -10,6 +10,7 @@ None right now.
 
 Each line gives the date and what was decided, and links to the full entry at a fixed commit: the question, the recommended answer, what would break and whether it can be undone. Offline: `git show <commit>:guide/QUEUE.md`.
 
+- **Q18. Which statement about the ACT→JSG compiler to freeze?** 2026-12-30: the one about a window, `windowGrade_spec`: its verdict accepts exactly when everything that fits its evidence is within θ. [Full entry](STATEMENTS_REVIEW.md#statements-v7)
 - **Q17. Pin the unknown in statements-v6.** 2026-11-23: yes, as one theorem, `narrows_unknown`: every grade narrows the grade that is unknown on every axis, which pins the unknown to [0, ∞]. [Full entry](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/QUEUE.md#q17-pin-the-unknown-in-statements-v6)
 - **Q16. The form of the statements-v5 gap statements.** 2026-11-20: as drafted. C for `combine` as frozen, on floors and budgets alike; D as two theorems; G as an iff; two stages combined once. [Full entry](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/QUEUE.md#q16-the-form-of-the-statements-v5-gap-statements)
 - **Q15. The form of the statements-v4 twins.** 2026-10-29: `WithTop ℚ≥0`, finitely many axes, and one twin for `combine`, `seqComp` and `parComp`. [Full entry](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/QUEUE.md#q15-the-form-of-the-statements-v4-twins)

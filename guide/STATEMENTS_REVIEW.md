@@ -1,6 +1,6 @@
 # Statements review: mutants and witnesses
 
-Review support before `statements-v1` is tagged. Nothing here changes a statement. Updated for the Q2, Q3 and Q4 restatements of `bridge`, the must-fail gate and the verdict. For each of the 16 theorems in `lean/JSG/Statements.lean`, it shows the Prop its mutant refutes in `lean/JSG/Tests/Mutants.lean`, next to the statement. The [statements-v2](#statements-v2), [statements-v3](#statements-v3), [statements-v4](#statements-v4), [statements-v5](#statements-v5) and [statements-v6](#statements-v6) sections at the end do the same for the seven, three, eight, four and one theorems those versions add. The section after them, [Gamers and the kill matrix](#gamers-and-the-kill-matrix-the-ordinal-core), tests the other direction for the ordinal core's ten theorems: definitions that satisfy them yet do what the corpus forbids, and which one-change mutants they kill. The next, [Independent readings](#independent-readings-the-ordinal-core), reads the same ten statements twice more, once from the statement alone and once from its source alone, and records each difference as a lead. The last, [Gamers outside the ordinal core](#gamers-outside-the-ordinal-core-leads), lists as leads the gamers an outside review found for Milestone 2's theorems.
+Review support before `statements-v1` is tagged. Nothing here changes a statement. Updated for the Q2, Q3 and Q4 restatements of `bridge`, the must-fail gate and the verdict. For each of the 16 theorems in `lean/JSG/Statements.lean`, it shows the Prop its mutant refutes in `lean/JSG/Tests/Mutants.lean`, next to the statement. The [statements-v2](#statements-v2), [statements-v3](#statements-v3), [statements-v4](#statements-v4), [statements-v5](#statements-v5), [statements-v6](#statements-v6) and [statements-v7](#statements-v7) sections at the end do the same for the seven, three, eight, four, one and one theorems those versions add. The section after them, [Gamers and the kill matrix](#gamers-and-the-kill-matrix-the-ordinal-core), tests the other direction for the ordinal core's ten theorems: definitions that satisfy them yet do what the corpus forbids, and which one-change mutants they kill. The next, [Independent readings](#independent-readings-the-ordinal-core), reads the same ten statements twice more, once from the statement alone and once from its source alone, and records each difference as a lead. The last, [Gamers outside the ordinal core](#gamers-outside-the-ordinal-core-leads), lists as leads the gamers an outside review found for Milestone 2's theorems.
 
 **How to read it.**
 - **Same Prop:** the mutant refutes the statement's own named definition with the mutant plugged in.
@@ -859,7 +859,7 @@ Under θ = 1, `jsgVSeq` combines two stages that each cost 1 into [1, 1], which 
 An unknown encloses any value, so it needs nothing. A known value encloses the truth if the check behind it is right, which is what that check is trusted for, and not something Lean proves. The floor clause holds when a manuscript is no better than the worst of its own record and what its dependencies carry, which is how Q14's carry-over rule reads. All of this is a reading, not a proof.
 
 **C's limits.**
-- **Two stages, once.** C combines two grades once. A window folds many, and the pilot's closure also masks what carries ([Q14](QUEUE.md)). Neither is stated ([IDEAS.md](IDEAS.md#found-while-drafting-statements-v5)).
+- **Two stages, once.** C combines two grades once. A window folds many, which v7 states ([§40](#40-windowgrade_spec-restated-copy)). The pilot's closure also masks what carries ([Q14](QUEUE.md)), and that isn't stated ([IDEAS.md](IDEAS.md#found-while-drafting-statements-v5)).
 - **The twins.** The pilot computes with twins, which reach C through `xcombine_agrees` and `xverdict_agrees`: the twin verdict of a twin combination is the frozen verdict of the frozen combination of their casts.
 
 **Why the budget clause is needed.** On a budget, C needs the true values to be subadditive, and value-at-risk isn't. Two independent losses of 1, each with probability 0.04, each have a 95% value-at-risk of 0, since each is 0 with probability 0.96. Their sum is 0 only with probability 0.9216, so its 95% value-at-risk is 1. Grades of [0, 0] enclose both stages' values and combine to [0, 0], which θ = 1/2 accepts, though the composed value is 1. `ComposesNoWorse` rules that out, as [GLOSSARY.md](GLOSSARY.md#unified-core-objects-v2) does by asking every budget axis to be subadditive, as CVaR is.
@@ -967,6 +967,66 @@ The known 1 narrows the unknown, [0, ∞], but not [0, 0], since its upper end, 
 
 `narrows_unknown_witness`: the known 1 narrows `unk`. The theorem has no hypotheses, so its conclusion at one instance is all a witness needs.
 
+## statements-v7
+
+Review support for the `statements-v7` proposal, read the same way as above. Its one theorem and the one definition it needs are in section 18 of `lean/JSG/Statements.lean` and `lean/JSG/Defs.lean`. Its controls are in the "statements-v7" part of `lean/JSG/Tests/Mutants.lean`, which still imports only the definitions, and in the last part of `lean/JSG/Tests/Gamers.lean`. Its proof is committed in the same PR, after the tagged commit.
+
+**Scope** ([Q18](QUEUE.md)). JSG IV's compiler turns wiring diagrams (ACT) into JSG windows, and its soundness theorem claims that "acceptance […] on every window implies satisfaction of" the design's safety condition "on that window" ([`archive/Buckshot_Roulette/JSGIV.tex`](https://github.com/marleymcwilliams/LibSpec/blob/v1.1/archive/Buckshot_Roulette/JSGIV.tex), `thm:soundness-square`). No frozen theorem says what accepting a window means: `accept_bounds_truth` combines two grades, once, and says only that an accept is safe. v7 states it for a window of any number of stages, in both directions.
+- **The question:** which statement about the ACT→JSG compiler to freeze.
+- **The answer:** this one. Marley chose it on 2026-12-30 over adding a theorem about loops, which needs about ten more definitions that nothing uses yet, over an adequacy theorem in three parts with 16 definitions, and over freezing nothing.
+- **What breaks if it's wrong:** no verdict, since nothing uses it yet, and the pilot's thresholds are all 0. A reader would get a wrong account of what an accepted window means.
+- **Can it be undone:** freely until `statements-v7` is tagged. After that, removing or changing it is a weakening, which needs a signed decision.
+
+**The new definition.** `Fits kind run z` says that, as far as the evidence shows, z could be the window's true values. It's built stage by stage:
+- before any stage, the true values are 0;
+- each stage has true values that its grade encloses (`Encloses`), and with them the window's true values compose no worse than `combine` assumes (`ComposesNoWorse`).
+
+So it makes `accept_bounds_truth`'s two assumptions at every stage, and no other. It reads only the stages' grades, not what they emit.
+
+**Context.** Section 18 uses section 1's `variable {ι : Type} (kind : ι → Kind)` and section 9's `variable {St O W : Type}`.
+
+**Fixtures.** v1's, on one axis: `k x` is the known x, `zeroOne` is [0, 1], `θone` is θ = 1, and `budget` and `floor` make the axis a budget or a floor. v7 adds `graded g`, a stage with the grade g that emits nothing.
+
+| Theorem | The mutant refutes | What differs from the statement | The defect it comes from |
+| --- | --- | --- | --- |
+| `windowGrade_spec` | Restated copy | `windowGrade` → `jsgVWindow`, which takes the max of its stages' grades on every axis | JSG V §2, whose vertical operator takes the max on every coordinate (v1's `interchange` mutant, `jsgVSeq`), over a window |
+
+### 40. `windowGrade_spec`: restated copy
+```lean
+-- Statement
+theorem windowGrade_spec (θ : ι → ENNReal) (run : List (StageRun ι St O W)) :
+    verdict θ (windowGrade kind run) = .accept ↔
+      ∀ z : ι → ENNReal, Fits kind run z → ∀ i, z i ≤ θ i
+-- Mutant: JSG V's rule, max on every axis in sequence, on a budget axis
+theorem windowGrade_spec_mutant :
+    ¬ ∀ (θ : Unit → ENNReal) (run : List (StageRun Unit Unit Unit Unit)),
+      verdict θ (jsgVWindow run) = .accept ↔
+        ∀ z : Unit → ENNReal, Fits budget run z → ∀ i, z i ≤ θ i
+```
+
+Under θ = 1, `jsgVWindow` grades two stages that each cost 1 as [1, 1], which is accepted, though 2 fits them. `windowGrade` gives [2, 2], which is rejected.
+
+**What it adds.**
+- **A window of any length.** `accept_bounds_truth` is about two grades (§35).
+- **The other direction.** A window is rejected only if something that fits its evidence is over its threshold. A definition that rejects more keeps `accept_bounds_truth` and fails this, so it kills two gamers and a survivor of [the ordinal core's search](#what-each-finding-means): `floorAdd`, `pointsVerdict` and `floorHiAdd` (`windowGrade_spec_kills_floorAdd` and its two neighbours, in `Gamers.lean`). The rest of that section's matrix hasn't been run against it.
+- **What accepting a design means.** Take a design's parts and wires as the stages: an accepted design is within its limits as far as its evidence can say.
+
+**What it leaves out.**
+- **Whether the evidence is right.** That each grade encloses its stage's true values, and that they compose so, stay assumptions, inside `Fits`.
+- **Lower ends.** The verdict reads upper ends alone, so this says nothing about definite failure.
+- **Leases and obligations.** `Passes` also asks that every interval is within its lease and that nothing is still pending, so it can fail a window that this accepts.
+- **The compiler.** What turns a design's parts and wires into a window's stages isn't defined here, and neither is a part that keeps its promise only while its inputs are within limits. The layer map's row for it stays open math.
+
+### Provability check (v7)
+
+`windowGrade_spec` was proved before it was frozen, in plain Lean 4.34.1 without Mathlib: the definitions it uses were copied word for word, and `ENNReal` was a type with only [0, ∞]'s laws for ≤, max and +. Against Mathlib, its proof is in `lean/JSG/Proofs/Milestone5.lean`, where Comparator checks it against the frozen statement. It takes about 50 lines, with no helper lemma:
+- **An accept bounds what fits:** by induction on `Fits`, whatever fits is at most the window's upper end on every axis, by `max_le_max` on a floor and `add_le_add` on a budget, as in §35.
+- **The other way:** the window's upper ends fit it themselves, since each stage's upper ends lie within its grade and compose to exactly what `combine` gives. So if everything that fits is within θ, they are too, and the verdict accepts.
+
+### Witness (v7)
+
+`windowGrade_spec_witness`: the mutant's two stages, with `windowGrade`. Under θ = 2 both sides hold, and under θ = 1 neither does, since 2 fits. The theorem has no hypotheses, so the witness shows both sides of the iff, as `definitelyFails_spec`'s does.
+
 ## Gamers and the kill matrix: the ordinal core
 
 Mutants show that a statement can fail. This section tests the other direction, for the ten theorems of the ordinal core, which decision 0 hardens ([ROADMAP.md](https://github.com/marleymcwilliams/LibSpec/blob/3b481d5e951bb30300195598e9dada5a753ab61c/guide/ROADMAP.md#after-milestone-4-grading-real-claims)): `combine_comm`, `combine_assoc`, `interchange`, `verdict_sound`, `verdict_complete`, `no_flip`, `accept_bounds_truth`, `combine_respects_narrowing`, `narrowing_keeps_accept` and `definitelyFails_spec`.
@@ -1059,11 +1119,11 @@ The pilot computes with the twins, so a frozen definition's change reaches its v
 
 **`floorAdd`, a gamer, and `floorHiAdd`, a survivor: a floor that adds.** `floorAdd` sums both ends, and `floorHiAdd` only the upper end.
 - **Pilot verdicts: none change.** On [0, ∞], a + b is 0 exactly when max(a, b) is, so under θ = 0 an end passes under one rule exactly when it does under the other. Above 0 both only reject more: under θ = 1, [0, 1] with itself gives [0, 2], which is rejected, where the frozen [0, 1] is accepted.
-- **Recommendation: a recorded limit.** If a threshold above 0 gets a user, the statement that would kill both is SCp1's Proposition 2.3(c), axiswise idempotence: on a floor, a grade combined with itself is that grade.
+- **Recommendation: a recorded limit.** If a threshold above 0 gets a user, the statement that would kill both is SCp1's Proposition 2.3(c), axiswise idempotence: on a floor, a grade combined with itself is that grade. `statements-v7`'s `windowGrade_spec` kills both too ([§40](#40-windowgrade_spec-restated-copy)).
 
 **`pointsVerdict`, a gamer: only complete evidence accepted.**
 - **Pilot verdicts: none change.** Under θ = 0, a grade with every upper end within θ is the known 0 on every axis, a point, which `pointsVerdict` accepts too. Above 0 it only rejects more, as the subagent found every gamer of the verdict must.
-- **Recommendation: a recorded limit.** The statement that would kill it is `verdict_sound`'s converse: a grade whose upper ends are all within their thresholds is accepted. `verdict_complete` says that only for points.
+- **Recommendation: a recorded limit.** The statement that would kill it is `verdict_sound`'s converse: a grade whose upper ends are all within their thresholds is accepted. `verdict_complete` says that only for points. `statements-v7`'s `windowGrade_spec` kills it too ([§40](#40-windowgrade_spec-restated-copy)).
 
 **`narrowsHiInside`, a gamer and a survivor: a narrowing need only keep its upper end inside.**
 - **What it permits:** D and G hold for a narrowing that may lower a lower end, so the theorems don't say that more evidence keeps what was known. Under it, a known violation can be narrowed, in two rounds, to an acceptance.

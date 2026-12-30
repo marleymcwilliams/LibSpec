@@ -59,9 +59,13 @@ New ideas land here, never in the current milestone (stop rule 2).
 
 ## Found while drafting statements-v5
 
-- **C over a window and over the pilot's closure.** `accept_bounds_truth` combines two grades once. Its proof shows that the combined upper end bounds the composite's true value, and that extends to a window's fold by induction, with `ComposesNoWorse` at each step. The pilot's closure also masks what carries (Q14), so a version for it needs a hypothesis about the masking: that a doubt the rule drops, past a complete formalization, is one the manuscript's own record has settled.
+- **C over the pilot's closure.** `accept_bounds_truth` covers two grades, and `windowGrade_spec` a window's. The pilot's closure also masks what carries (Q14), so a version for it needs a hypothesis about the masking: that a doubt the rule drops, past a complete formalization, is one the manuscript's own record has settled.
 - **G on the twins, tied to the report.** `Release.why` gives `.evidence` when an axis's own lower end is above θ, and `.unknown` when only its upper end is. A theorem that a report with an `.evidence` axis means the twin grade fails definitely, through `xcombine_agrees`, `xverdict_agrees` and `definitelyFails_spec`, would make the report's two words claims that Lean checks.
 - **`dropCombine` as an executable mutant.** The harness's mutants in `lean/JSG/Harness/Mutants.lean` include `absorbCombine`, where ⊥ absorbs, but not an unknown stage that drops out. A twin of `dropCombine` there would show whether the differential corpus catches it too.
+
+## Found while drafting statements-v7
+
+- **A Loader stage that saw no rows can cost 0.** On a budget axis, L7 makes each end of an adapter's grade for no rows 0 or ∞, and both 0 if any of its logs has a finite upper end there. `LoaderStep` lets a stage run on no rows, so one whose log is missing can pass as free.
 
 ## Found while checking the statements against their claims
 

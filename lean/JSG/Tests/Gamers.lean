@@ -13,8 +13,9 @@ search's bounds, the matrix and what each finding means.
   copy's negation at one instance, on one axis, as `JSG.Tests.Mutants` does. A **survivor** is a
   mutant no theorem kills, and each copy that mentions what it changes is proved to hold for it.
 
-Its last part is `statements-v6`'s: `narrows_unknown`, which that version adds, kills the
-survivor `narrowsToLo`.
+Its last two parts are later versions'. `statements-v6`'s `narrows_unknown` kills the survivor
+`narrowsToLo`, and `statements-v7`'s `windowGrade_spec` kills the gamers `floorAdd` and
+`pointsVerdict` and the survivor `floorHiAdd`.
 
 Like `JSG.Tests.Mutants`, this file imports only the definitions and those controls, so nothing
 here leans on the proofs of the frozen theorems.
@@ -811,5 +812,56 @@ theorem narrows_unknown_kills_narrowsToLo :
   intro h
   have := (h (k 1) ()).2
   norm_num [k, Bound.known, Bound.unknown] at this
+
+/-! ## statements-v7: `windowGrade_spec`
+
+`statements-v7` adds `windowGrade_spec`: a window is accepted exactly when every true value that
+fits its evidence is within θ. `accept_bounds_truth` says only that an accept is safe, so it lets
+through a definition that rejects more. This one says when to accept too, so it kills the gamers
+`floorAdd` and `pointsVerdict`, and the survivor `floorHiAdd`. -/
+
+/-- A window graded with `f` in place of the floor case, on a floor. -/
+def floorWindow (f : Bound → Bound → Bound) (run : List (StageRun Unit Unit Unit Unit)) :
+    Grade Unit :=
+  run.foldl (fun g r => combineWith f floor g r.grade) (fun _ => Bound.known 0)
+
+/-- On a floor, nothing that fits two stages at rate 1 is above 1. -/
+theorem ones_fit_floor {z : Unit → ENNReal} (hz : Fits floor [graded (k 1), graded (k 1)] z)
+    (i : Unit) : z i ≤ θone i :=
+  le_trans (fits_le hz i) (by
+    simp [windowGrade, seqComp, combine, combineAxis, floor, graded, θone, k, Bound.known])
+
+/-- `floorAdd` under θ = 1: two stages at rate 1 give [2, 2], which is rejected, though nothing
+    that fits them is above 1. -/
+theorem windowGrade_spec_kills_floorAdd :
+    ¬ ∀ (θ : Unit → ENNReal) (run : List (StageRun Unit Unit Unit Unit)),
+      verdict θ (floorWindow floorAdd run) = .accept ↔
+        ∀ z : Unit → ENNReal, Fits floor run z → ∀ i, z i ≤ θ i := by
+  intro hc
+  have := (hc θone [graded (k 1), graded (k 1)]).mpr fun _ hz => ones_fit_floor hz
+  norm_num [verdict, floorWindow, combineWith, axisWith, floorAdd, floor, graded, θone, k,
+    Bound.known] at this
+
+/-- `floorHiAdd` under θ = 1: the same two stages give [1, 2], which is rejected. -/
+theorem windowGrade_spec_kills_floorHiAdd :
+    ¬ ∀ (θ : Unit → ENNReal) (run : List (StageRun Unit Unit Unit Unit)),
+      verdict θ (floorWindow floorHiAdd run) = .accept ↔
+        ∀ z : Unit → ENNReal, Fits floor run z → ∀ i, z i ≤ θ i := by
+  intro hc
+  have := (hc θone [graded (k 1), graded (k 1)]).mpr fun _ hz => ones_fit_floor hz
+  norm_num [verdict, floorWindow, combineWith, axisWith, floorHiAdd, floor, graded, θone, k,
+    Bound.known] at this
+
+/-- `pointsVerdict` under θ = 1: a stage at [0, 1] is rejected, though nothing that fits it is
+    above 1. -/
+theorem windowGrade_spec_kills_pointsVerdict :
+    ¬ ∀ (θ : Unit → ENNReal) (run : List (StageRun Unit Unit Unit Unit)),
+      pointsVerdict θ (windowGrade budget run) = .accept ↔
+        ∀ z : Unit → ENNReal, Fits budget run z → ∀ i, z i ≤ θ i := by
+  intro hc
+  have := (hc θone [graded zeroOne]).mpr fun _ hz i => le_trans (fits_le hz i) (by
+    simp [windowGrade, seqComp, combine, combineAxis, budget, graded, θone, zeroOne, Bound.known])
+  simp [pointsVerdict, windowGrade, seqComp, combine, combineAxis, budget, graded, θone, zeroOne,
+    Bound.known] at this
 
 end JSG.Tests.Gamers

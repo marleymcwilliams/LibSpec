@@ -467,4 +467,19 @@ def ComposesNoWorse : Kind → ENNReal → ENNReal → ENNReal → Prop
     can bring that axis back within it. -/
 def DefinitelyFails (θ : ι → ENNReal) (g : Grade ι) : Prop := ∃ i, θ i < (g i).lo
 
+/-! ## statements-v7
+
+Section 18 was added for `statements-v7` (guide/CHANGELOG.md); nothing above it changed. -/
+
+/-! ## 18. What a window's true values could be -/
+
+/-- `Fits kind run z`: as far as the evidence says, the window's true values could be `z`.
+    Before any stage they are 0. Each stage's grade encloses that stage's own true values, and
+    with them the window's true values compose no worse than `combine` assumes. -/
+inductive Fits : List (StageRun ι St O W) → (ι → ENNReal) → Prop
+  | start : Fits [] (fun _ => 0)
+  | stage {run : List (StageRun ι St O W)} {r : StageRun ι St O W} {x y z : ι → ENNReal}
+      (hrun : Fits run x) (hr : Encloses r.grade y)
+      (hz : ∀ i, ComposesNoWorse (kind i) (x i) (y i) (z i)) : Fits (run ++ [r]) z
+
 end JSG
