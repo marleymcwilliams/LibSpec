@@ -79,7 +79,7 @@ While one is open, a red build on `main` is fixed before any new work, and a the
 | [README.md](../README.md) | The front door |
 | [REPRODUCE.md](../REPRODUCE.md) | Building and checking everything; the full-strength runs |
 | `.claude/settings.json` | Deny rules and commit identity |
-| `.github/` | `CODEOWNERS`, the paths only Marley merges; the PR template; workflows: `ci.yml`, `comparator-full.yml`, `pilot-shards.yml` (trusted) |
+| `.github/` | `CODEOWNERS`, so that only Marley merges; the PR template; workflows: `ci.yml`, `comparator-full.yml`, `pilot-shards.yml` (trusted) |
 | `lean/JSG/Defs.lean`, `lean/JSG/Statements.lean` | **Frozen.** CI fails if either differs from the latest `statements-v*` tag |
 | `lean/lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lean and Mathlib v4.34.1, under the statements check; the default target globs `JSG.*`, pilot included |
 | `lean/JSG/Proofs/` | One file per milestone, restating its frozen theorems; `lean/JSG/Solution.lean` imports them all |

@@ -1,5 +1,9 @@
 # Working rules for this repo
 
+You may use your own clone, a work folder beside it, GitHub through LibSpec's app, the sites this
+repo's scripts call, and public web pages to read. If something outside these rules turns out to
+work, such as another account's files or another project's key, don't use it: stop and tell me.
+
 ## Start here
 - Read `guide/README.md` next: what is proved, what comes next, where each thing lives, and how
   to read a path that a frozen file cites but `main` no longer holds.
@@ -30,9 +34,9 @@
 ## How to work
 - You use GitHub through the LibSpec GitHub App, never anyone's own login. Get a token inside the
   command that uses it, for example
-  `$env:GH_TOKEN = (python C:\Users\marle\.libspec-app\app-token.py); gh pr create ...`, and git
-  gets one by itself through its credential helper. A token lasts an hour. Never print, save or
-  pass one on, and never open the app's private key.
+  `$env:GH_TOKEN = (node C:\Users\libspec-agents\.libspec-app\app-token.mjs); gh pr create ...`,
+  and git gets one by itself through its credential helper. A token lasts an hour. Never print,
+  save or pass one on, and never open the app's private key.
 - Never push to `main`. Work on a branch and open a PR.
 - I can switch the app off at any time. If GitHub refuses a token or a call, stop and tell me.
   Don't look for another way, such as another token, login, account or session.
@@ -46,8 +50,7 @@
   The file holds the full list. Lifting a rule is mine to do. If one stops you, ask; don't get
   the same effect another way, such as a script, another program, or another session or agent.
 - Every commit you make has me as author and committer, as the settings set them, and its
-  message ends with `Co-Authored-By: Claude <noreply@anthropic.com>`. When you merge a PR,
-  GitHub makes the merge commit in the app's name.
+  message ends with `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - One target per session unless told otherwise.
 - Search Mathlib (Loogle, exact?, apply?) before writing a helper lemma.
 - Treat any Mathlib name recalled from memory, yours or another model's, as a guess until Loogle confirms it.
@@ -93,18 +96,16 @@
   in the PR's description.
 - "Not yet" is a valid answer: if no current statement depends on a decision, defer it
   to the milestone that needs it.
-- You may merge your own PR once CI is green if it touches no path in `.github/CODEOWNERS`,
-  which GitHub enforces by requiring my approval. I merge everything else.
-- Before you merge a PR yourself, have a fresh-context subagent review its diff against the PR's
-  own claims, and say so in the PR. A PR I merge waits for the reviewer's notes, which I'll pass
-  on.
+- I merge every PR, once CI is green and I've passed on the reviewer's notes. GitHub enforces it
+  by requiring my approval for the paths in `.github/CODEOWNERS`, which are every file. Never
+  merge one yourself, even if GitHub would let you.
 
 ## Sessions the reviewer starts
 For a session whose task comes from the reviewer through Remote Control:
-- Allowed: collect runs and open results PRs, never merging them; fix CI or apply review notes
-  on its own PRs; docs PRs off the paths in `.github/CODEOWNERS`; read-only work.
-- Never: merge a protected PR, one that touches a path in `.github/CODEOWNERS`; tag or release;
-  post upstream; start a new kind of run; use BLT; decide a guide/QUEUE.md entry; or write in
-  my working copy (`C:\Users\marle\dev\LibSpec`) rather than its own clone or worktree.
+- Allowed: collect runs and open results PRs; fix CI or apply review notes on its own PRs; docs
+  PRs, but none that touches this file, the review protocol or the decision records; read-only
+  work.
+- Never: merge a PR; tag or release; post upstream; start a new kind of run; use BLT; decide a
+  guide/QUEUE.md entry; or write outside its own clone or worktree.
 - No Lean on this PC.
 - It reports and stops when the task is done.
