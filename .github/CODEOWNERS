@@ -1,8 +1,8 @@
-# The paths only Marley merges. GitHub requires a code owner's approval to merge a pull request
-# that touches any of them: the ruleset "main: code owners approve protected paths". This is the
-# one list, and CLAUDE.md's self-merge rule points here. GitHub reads the file from the branch a
-# pull request merges into. scripts/check.sh fails unless the statements' files, every file in
-# lean/ and this file stay listed. Each comment gives the reason, in CLAUDE.md's words where it
+# The paths only Marley merges: every file. GitHub requires a code owner's approval to merge a
+# pull request that touches any of them: the ruleset "main: code owners approve protected paths".
+# This is the one list, and CLAUDE.md's merge rule points here. GitHub reads the file from the
+# branch a pull request merges into. scripts/check.sh fails unless every file in the repository
+# stays listed, a new one included. Each comment gives the reason, in CLAUDE.md's words where it
 # gives one.
 
 # The statements, and every other file the statements check covers (scripts/check.sh). "The
@@ -49,3 +49,10 @@
 # builds it, and that code could change the checks that run after the build. Marley's decision
 # of 2026-11-30. The entries above keep their own reasons, and stay if this one goes.
 /lean/ @marleymcwilliams
+
+# Everything else, so that Marley merges every pull request: the front page, how to check it, the
+# guide, and what git ignores. A new file outside every path here needs a line of its own.
+/README.md @marleymcwilliams
+/REPRODUCE.md @marleymcwilliams
+/guide/ @marleymcwilliams
+/.gitignore @marleymcwilliams

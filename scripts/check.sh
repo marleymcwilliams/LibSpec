@@ -143,20 +143,20 @@ mapfile -t covered < <(statement_files)
 statements_check || fail=1
 
 # GitHub requires Marley's approval to merge a change to any path .github/CODEOWNERS lists, and
-# CLAUDE.md's self-merge rule points to the same file, so the statements' files and the file
-# itself must stay listed. So must every file in lean/, as CODEOWNERS gives its reason.
-step "CODEOWNERS gives Marley the statements' files, every file in lean/, and itself (scripts/codeowners_check.py), and that check has teeth"
+# CLAUDE.md says that Marley merges every pull request, so every file must stay listed. The
+# statements' files and the file itself are checked by name too, whether or not git lists them.
+step "CODEOWNERS gives Marley the statements' files, itself and every other file (scripts/codeowners_check.py), and that check has teeth"
 "${PYTHON:-python3}" "$root/scripts/codeowners_check.py" "$root/.github/CODEOWNERS" \
   "${covered[@]}" .github/CODEOWNERS || fail=1
-# lean/'s files as git sees them, as for guide/'s word budget below.
-lean_files=()
-while IFS= read -r -d '' f; do lean_files+=("$f"); done \
-  < <(git -C "$root" ls-files -z --cached --others --exclude-standard -- lean | LC_ALL=C sort -zu)
-if [ "${#lean_files[@]}" -gt 0 ]; then
+# The repository's files as git sees them, as for guide/'s word budget below.
+all_files=()
+while IFS= read -r -d '' f; do all_files+=("$f"); done \
+  < <(git -C "$root" ls-files -z --cached --others --exclude-standard | LC_ALL=C sort -zu)
+if [ "${#all_files[@]}" -gt 0 ]; then
   "${PYTHON:-python3}" "$root/scripts/codeowners_check.py" "$root/.github/CODEOWNERS" \
-    "${lean_files[@]}" || fail=1
+    "${all_files[@]}" || fail=1
 else
-  echo "FAIL: git listed no files in lean/"
+  echo "FAIL: git listed no files"
   fail=1
 fi
 bash "$root/scripts/test-codeowners-check.sh" || fail=1

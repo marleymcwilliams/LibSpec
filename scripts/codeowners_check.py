@@ -1,9 +1,9 @@
 """Fails unless .github/CODEOWNERS gives @marleymcwilliams each path it's given.
 
 GitHub requires a code owner's approval to merge a pull request that touches an owned path, and
-CLAUDE.md's self-merge rule points to the same file. scripts/check.sh passes every file the
-statements check covers, every file in lean/, and .github/CODEOWNERS itself, so none of them can
-quietly leave the list.
+CLAUDE.md says that Marley merges every pull request. scripts/check.sh passes every file the
+statements check covers, .github/CODEOWNERS itself, and every file in the repository, so none of
+them can quietly leave the list.
 
 As on GitHub, the last rule in the file that matches a path decides it. That rule must name the
 path exactly, or a directory above it ending in /, from the repository's root (/lean/JSG/Defs.lean,
