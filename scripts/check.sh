@@ -169,8 +169,8 @@ bash "$root/scripts/test-archive-check.sh" || fail=1
 # reading lists' and the results collector's tests also run in the shard workflow's self-test, but
 # that runs only when started by hand or on a pull request that changes a path the workflow
 # lists, and never on main.
-step "The Python tests: the token scan's (scripts/test_lean_scan.py), the collectors' metamorphic tests (scripts/test_collect.py), the reading lists' and the results collector's rules, and the tree check's"
-for t in test_lean_scan.py test_collect.py test_reading_list.py test_shard_results.py test_pilot_tree.py; do
+step "The Python tests: the token scan's (scripts/test_lean_scan.py), the collectors' metamorphic tests (scripts/test_collect.py), the reading lists', the results collector's and the proof outlines' rules, and the tree check's"
+for t in test_lean_scan.py test_collect.py test_reading_list.py test_shard_results.py test_structure.py test_pilot_tree.py; do
   "${PYTHON:-python3}" -B "$root/scripts/$t" || fail=1
 done
 
