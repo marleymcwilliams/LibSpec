@@ -102,7 +102,7 @@ While one is open, a red build on `main` is fixed before any new work, and a the
 
 ## Generated files
 
-Regenerate these; never edit them by hand. Don't open the big ones (`catalogue.json`, `comparator-results.json`, `shards.json`, `Catalogue.lean`, `corpus.json`) to learn something: read their generator or the report instead. Run commands in bash, from the repository root.
+Regenerate these; never edit them. Don't open the big ones (`catalogue.json`, `comparator-results.json`, `structure.json`, `shards.json`, `Catalogue.lean`, `corpus.json`): read their generator or the report. Run commands in bash, from the repository root.
 
 | File | Command |
 | --- | --- |
@@ -113,6 +113,7 @@ Regenerate these; never edit them by hand. Don't open the big ones (`catalogue.j
 | `pilot/data/shards.json` | `python3 pilot/imports.py LEAN_DIR pilot/data/catalogue.json > pilot/data/shards.json` |
 | `pilot/data/shard-plan.json` | `python3 pilot/plan_shards.py pilot/data/shards.json > pilot/data/shard-plan.json` |
 | `pilot/data/reading-lists.json` | `python3 pilot/reading_list.py LEAN_DIR pilot/data/catalogue.json lean/lake-manifest.json > pilot/data/reading-lists.json` |
+| `pilot/data/structure.json` | `python3 pilot/structure.py LEAN_DIR pilot/data/catalogue.json > pilot/data/structure.json` |
 | `lean/JSG/Pilot/Catalogue.lean` | `python3 pilot/to_lean.py pilot/data/catalogue.json --comparator pilot/data/comparator-results.json --name Catalogue > lean/JSG/Pilot/Catalogue.lean` |
 | `lean/JSG/Pilot/Sample.lean` | `python3 pilot/to_lean.py pilot/data/sample.json --comparator pilot/data/comparator-measurements.json > lean/JSG/Pilot/Sample.lean` |
 | `pilot/reports/catalogue.md` | `cd lean && lake env lean --run Gate.lean pilot catalogue > ../pilot/reports/catalogue.md` |
@@ -120,7 +121,7 @@ Regenerate these; never edit them by hand. Don't open the big ones (`catalogue.j
 | `pilot/reports/reading-lists.md` | `python3 pilot/reading_list.py --report pilot/data/reading-lists.json > pilot/reports/reading-lists.md` |
 | `lean/JSG/Harness/corpus.json` | `cd lean && lake env lean --run Gate.lean corpus > JSG/Harness/corpus.json` |
 
-`LEAN_DIR` is the release's `lean/` at the pin, checked out as files only (`pilot/imports.py`). CI's `scripts/pilot-reports.sh` checks the two `Gate.lean` reports, and `scripts/differential.sh` the corpus.
+`LEAN_DIR` is the release's `lean/` at the pin, as files only (`pilot/imports.py`). CI's `scripts/pilot-reports.sh` checks the two `Gate.lean` reports, and `scripts/differential.sh` the corpus.
 
 ## Paths that live only at a tag or commit
 
